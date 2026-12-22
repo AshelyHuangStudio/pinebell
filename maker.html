@@ -357,7 +357,6 @@ body[data-design=fresh] #player{background:#f7f2ea}
 .giftAlbum button:focus-visible{outline-offset:3px}
 .giftCaption{font-size:.91rem;display:flex;justify-content:center;gap:7px;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .giftCaption b{font-weight:550}
-#giftSample{border-radius:12px;font-size:12px;padding:1px 7px;background:#f0f0f3;color:#50545b}
 #giftPane{position:absolute;inset:0;padding:0 6% 55px;display:flex;align-items:center;justify-content:center;container-type:size}
 #giftPane img{width:min(100%,208cqh);height:auto;aspect-ratio:1200/488;filter:drop-shadow(0 2px 2px #2d1b1822) drop-shadow(0 17px 21px #17151f38);transform:rotate(-2.5deg)}
 #pc .attached{width:100%;display:block;margin:1rem auto 0;filter:drop-shadow(0 3px 4px #35282426)}
@@ -430,7 +429,7 @@ body[data-design=fresh] #player{background:#f7f2ea}
 <button type="button" aria-label="鎏金花礼" aria-pressed="false"><img alt="" draggable="false"></button>
 <button type="button" aria-label="星月通行证" aria-pressed="false"><img alt="" draggable="false"></button>
 </div>
-<div class="giftCaption" aria-live="polite"><b id="giftName">复古车票</b><span id="giftSample">示例</span></div>
+<div class="giftCaption" aria-live="polite"><b id="giftName">复古车票</b></div>
 <label class="field"><span>品牌名称</span><input id="giftBrand" required maxlength="36" placeholder="输入品牌名称" value="DearC" dir="auto"></label>
 <label class="field"><span>优惠内容</span><input id="giftOffer" required maxlength="32" placeholder="如 20% OFF" value="20% OFF" dir="auto"></label>
 <label class="field"><span>优惠码</span><input id="giftCode" required maxlength="32" placeholder="输入可用的优惠码" value="SNOW20" autocapitalize="off" spellcheck="false" dir="auto"></label>
@@ -1040,7 +1039,6 @@ function drawGift(){
  const key=JSON.stringify(c);
  if(lastGift===key)return;
  lastGift=key;
- $('giftSample').hidden=!DearlyVoucher.sample(c);
  const src=DearlyVoucher.image(c);
  $('voucherImage').src=$('letterGift').src=src;
  $('voucherImage').alt=$('letterGift').alt=c.slice(1).filter(Boolean).join(' · ');
