@@ -10,7 +10,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <script>
-if(!location.hash.startsWith('#S1')&&!location.hash.startsWith('#F1')){
+if(!location.hash.startsWith('#S1')&&!location.hash.startsWith('#F1')&&!location.hash.startsWith('#G1')){
   for(const src of ['./alps.jpg','./table.jpg']){
     const asset=document.createElement('link');asset.rel='preload';asset.as='image';asset.href=src;document.head.append(asset)
   }
@@ -415,10 +415,10 @@ const DearlyFormat=(()=>{
     const keyBytes=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
     const key=await crypto.subtle.importKey('raw',keyBytes,{name:'AES-GCM'},false,['encrypt']);
     const sealed=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes));
-    return site+(Array.isArray(a[4])?'?v=3':design==='stars'?'?v=2':'')+(design==='fresh'?'#F1':design==='stars'?'#S1':prefix)+encode(new Uint8Array([...keyBytes,...iv,...sealed]))
+    return site+(Array.isArray(a[4])?'?v=3':design==='stars'?'?v=2':'')+(design==='fresh'?'#F1':design==='gilded'?'#G1':design==='stars'?'#S1':prefix)+encode(new Uint8Array([...keyBytes,...iv,...sealed]))
   }
   async function read(hash){
-    if(!hash.startsWith(prefix)&&!hash.startsWith('#S1')&&!hash.startsWith('#F1'))throw Error('需要完整的 DearC 专属链接。');
+    if(!hash.startsWith(prefix)&&!hash.startsWith('#S1')&&!hash.startsWith('#F1')&&!hash.startsWith('#G1'))throw Error('需要完整的 DearC 专属链接。');
     const packet=decode(hash.slice(prefix.length).split(/[?&]/)[0]);
     const key=await crypto.subtle.importKey('raw',packet.slice(0,16),{name:'AES-GCM'},false,['decrypt']);
     const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:packet.slice(16,28)},key,packet.slice(28));
@@ -1329,6 +1329,557 @@ function nightView(getLetter){
 }
 
  nightView(()=>DearlyFormat.read(location.hash));
+ window.addEventListener('hashchange',()=>location.reload());
+}else if(location.hash.startsWith('#G1')){
+ document.documentElement.lang='en';
+ document.title='DearC • A Gilded Christmas';
+ document.querySelector('style').textContent="\n  * { margin: 0; padding: 0; box-sizing: border-box; }\n\n  :root {\n    --green: #0e3b2e;\n    --green-soft: #1d5240;\n    --wine: #7c2330;\n    --gold: #c9a24a;\n    --gold-light: #ecd089;\n    --cream: #f4ecd9;\n    --flip-ease: cubic-bezier(0.65, 0.02, 0.3, 1);\n    --font-serif: \"Cormorant Garamond\", \"Georgia\", \"Songti SC\", \"Noto Serif SC\", serif;\n    --font-script: \"Great Vibes\", \"Cormorant Garamond\", \"Georgia\", cursive;\n  }\n\n  html, body { height: 100%; }\n\n  body {\n    font-family: var(--font-serif);\n    background:\n      radial-gradient(ellipse at 28% 16%, rgba(201, 162, 74, 0.18), transparent 55%),\n      radial-gradient(ellipse at 82% 88%, rgba(14, 59, 46, 0.20), transparent 55%),\n      #ece2cd;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    gap: 20px;\n    min-height: 100vh;\n    overflow: hidden;\n    padding: 28px 20px;\n  }\n\n  /* ===== 飘雪与金粉 ===== */\n  .particles { position: fixed; inset: 0; pointer-events: none; z-index: 5; }\n  .flake {\n    position: absolute; top: -12px; border-radius: 50%; opacity: 0;\n    animation: fall linear infinite;\n  }\n  .flake.gold {\n    border-radius: 0;\n    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);\n  }\n  @keyframes fall {\n    0%   { transform: translateY(-12px) rotate(0deg); opacity: 0; }\n    10%  { opacity: var(--o, .8); }\n    90%  { opacity: var(--o, .8); }\n    100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }\n  }\n\n  /* ===== 舞台与书本 =====\n     单页宽高比与素材一致（约 0.7075），打开后为左右跨页。 */\n  .stage {\n    --ph: min(58vh, calc((100vw - 56px) / 1.415));\n    --pw: calc(var(--ph) * 0.7075);\n    --shift: calc(var(--pw) * -0.09);\n    position: relative;\n    z-index: 2;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n  }\n\n  .book {\n    position: relative;\n    width: calc(2 * var(--pw));\n    height: var(--ph);\n    /* 闭合时视觉重心是右侧封面+左侧信封，整体略偏右，向左校正 */\n    transform: translateX(var(--shift));\n    transition: transform 1.15s var(--flip-ease);\n    cursor: pointer;\n    -webkit-tap-highlight-color: transparent;\n  }\n  body.is-open .book { transform: translateX(0); }\n  @media (min-width: 641px) {\n    body.album-open .book { transform: translateX(0) translateY(clamp(40px, 6.2vw, 94px)); }\n  }\n\n  .controls {\n    position: fixed;\n    left: 50%;\n    bottom: max(16px, 3.2vh);\n    transform: translateX(-50%);\n    z-index: 7;\n    margin: 0;\n    display: flex;\n    justify-content: center;\n  }\n\n  /* ===== 小雪人：右下角悬浮，点击打开相册 ===== */\n  .snowman-scene {\n    position: fixed;\n    right: clamp(10px, 3.4vw, 40px);\n    bottom: max(14px, 3.2vh);\n    z-index: 6;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    gap: 4px;\n    pointer-events: none;\n  }\n  .memory-hint {\n    margin: 0;\n    white-space: nowrap;\n    font-family: var(--font-serif);\n    font-size: clamp(11px, 1.5vw, 13px);\n    letter-spacing: .12em;\n    color: #8a6a36;\n    opacity: .92;\n    text-shadow: 0 1px 4px rgba(255, 250, 238, .7);\n  }\n  .snowman-icon {\n    position: relative;\n    width: clamp(104px, 14vw, 152px);\n    aspect-ratio: 1;\n    transform: scaleX(-1);\n    animation: skatingGlide 2.6s ease-in-out infinite;\n    transform-origin: 50% 100%;\n  }\n  .snowman {\n    width: 100%;\n    height: 100%;\n    display: block;\n    filter: drop-shadow(0 10px 14px rgba(50, 35, 15, .18));\n    user-select: none;\n    -webkit-user-drag: none;\n  }\n  @keyframes skatingGlide {\n    0%, 100% { transform: scaleX(-1) translateY(0) rotate(-.6deg); }\n    50%      { transform: scaleX(-1) translateY(-4px) rotate(.6deg); }\n  }\n  .photo-hotspot {\n    position: absolute;\n    border: none;\n    background: transparent;\n    padding: 0;\n    cursor: pointer;\n    pointer-events: auto;\n    z-index: 2;\n  }\n  .photo-hotspot:focus-visible {\n    outline: 2px solid var(--gold-light);\n    outline-offset: 2px;\n    border-radius: 14px;\n  }\n  .photo-hotspot:active {\n    transform: scale(.92);\n  }\n  .photo-hotspot.h1 { left: 12%; top: 7%; width: 27%; height: 31%; }\n  .photo-hotspot.h2 { left: 37%; top: 1%; width: 27%; height: 31%; }\n  .photo-hotspot.h3 { left: 62%; top: 7%; width: 27%; height: 31%; }\n  body.album-open .snowman-icon {\n    animation-play-state: paused;\n  }\n\n  /* ===== 回忆相册：先成三张拼贴大图，再自然铺开 ===== */\n  .album-overlay {\n    position: fixed;\n    inset: 0;\n    z-index: 20;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    gap: 18px;\n    padding: 24px;\n    background: rgba(10, 20, 16, .54);\n    opacity: 0;\n    visibility: hidden;\n    transition: opacity .35s ease, visibility .35s ease;\n  }\n  .album-overlay.open {\n    opacity: 1;\n    visibility: visible;\n  }\n  .album-stage {\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    gap: 16px;\n    width: 100%;\n  }\n  .album-heading {\n    position: relative;\n    padding-bottom: 12px;\n    font-family: var(--font-script);\n    font-size: clamp(22px, 4vw, 30px);\n    line-height: 1;\n    color: var(--gold-light);\n    text-shadow: 0 2px 12px rgba(0, 0, 0, .35);\n    opacity: 0;\n    transform: translateY(10px);\n    transition: opacity .3s ease, transform .3s ease;\n  }\n  .album-heading::after {\n    content: \"\";\n    position: absolute;\n    left: 50%;\n    bottom: 0;\n    width: 58px;\n    height: 1px;\n    background: linear-gradient(90deg, transparent, rgba(236, 208, 137, .9), transparent);\n    transform: translateX(-50%);\n  }\n  .album-overlay.arrived .album-heading {\n    opacity: 1;\n    transform: none;\n    transition-delay: .15s;\n  }\n  .album-people {\n    position: relative;\n    top: -8px;\n    display: flex;\n    align-items: baseline;\n    justify-content: center;\n    flex-wrap: wrap;\n    gap: 2px 12px;\n    margin: 8px 0 6px;\n    color: var(--gold-light);\n    text-shadow: 0 3px 16px rgba(0, 0, 0, .45);\n    opacity: 0;\n    transform: translateY(12px);\n    transition: opacity .45s ease, transform .45s ease;\n  }\n  .album-pair {\n    display: inline-flex;\n    align-items: baseline;\n    gap: 10px;\n  }\n  .album-role {\n    font-family: \"Great Vibes\", \"STKaiti\", \"Kaiti SC\", \"KaiTi\", \"Songti SC\", serif;\n    font-size: clamp(24px, 3vw, 36px);\n    line-height: 1;\n    color: rgba(236, 208, 137, .86);\n  }\n  .album-name {\n    font-family: \"Great Vibes\", \"Xingkai SC\", \"STXingkai\", \"Hannotate SC\", \"STKaiti\", \"Kaiti SC\", \"KaiTi\", \"Songti SC\", \"Cormorant Garamond\", serif;\n    font-size: clamp(58px, 7vw, 84px);\n    line-height: 1;\n    letter-spacing: .04em;\n    color: #f6e3b3;\n  }\n  /* 中文名字没有花体字形，改用行楷并缩小一档，避免与 From/To 标签叠在一起 */\n  .album-name.is-cjk {\n    font-family: \"Xingkai SC\", \"STXingkai\", \"Hannotate SC\", \"Kaiti SC\", \"STKaiti\", \"KaiTi\", \"Songti SC\", serif;\n    font-size: clamp(40px, 4.6vw, 58px);\n    letter-spacing: .06em;\n    padding: 0 2px;\n  }\n  .album-sep {\n    font-family: var(--font-serif);\n    font-size: clamp(18px, 2vw, 24px);\n    color: rgba(236, 208, 137, .55);\n    transform: translateY(-4px);\n  }\n  .album-overlay.arrived .album-people {\n    opacity: 1;\n    transform: none;\n    transition-delay: .3s;\n  }\n  .memory-board {\n    position: relative;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    width: min(92vw, 1000px);\n    height: min(54vh, 500px);\n  }\n  .memory-composite {\n    position: relative;\n    width: min(78vw, 720px);\n    aspect-ratio: 3 / 2;\n    transform: none;\n    background: linear-gradient(160deg, #fbf5e8, #eee3cf);\n    border: 1px solid rgba(184, 145, 60, .55);\n    border-radius: 12px;\n    box-shadow:\n      0 24px 50px rgba(20, 30, 20, .30),\n      inset 0 0 0 1px rgba(255, 255, 255, .62),\n      inset 0 0 0 9px rgba(255, 253, 247, .45);\n    padding: 18px;\n    display: flex;\n    gap: 10px;\n    will-change: transform, opacity;\n    transition: opacity .35s ease, transform .45s ease;\n  }\n  .memory-composite img {\n    flex: 1 1 0;\n    min-width: 0;\n    width: 100%;\n    height: 100%;\n    object-fit: cover;\n    border-radius: 8px;\n    display: block;\n  }\n  .album-overlay.spread .memory-composite {\n    opacity: 0;\n    transform: scale(.92);\n  }\n  .memory-card {\n    position: absolute;\n    left: 50%;\n    top: 50%;\n    width: clamp(160px, 18vw, 210px);\n    aspect-ratio: 4 / 5;\n    background: linear-gradient(155deg, #fbf3e4, #eadfc8);\n    border: 1px solid rgba(201, 162, 74, .65);\n    border-radius: 4px;\n    box-shadow:\n      0 26px 54px rgba(20, 30, 20, .34),\n      inset 0 0 0 5px #fffdf7,\n      inset 0 0 0 6px rgba(201, 162, 74, .35);\n    padding: 16px 16px 38px;\n    opacity: 0;\n    transform: translate(-50%, -50%) scale(.55) rotate(0deg);\n    transition:\n      left .8s cubic-bezier(.22, .8, .28, 1),\n      top .8s cubic-bezier(.22, .8, .28, 1),\n      transform .8s cubic-bezier(.22, .8, .28, 1),\n      opacity .35s ease;\n  }\n  .memory-card::before {\n    content: \"\";\n    position: absolute;\n    top: -10px;\n    left: 50%;\n    width: 52px;\n    height: 18px;\n    background: rgba(236, 208, 137, .26);\n    border: 1px solid rgba(255, 255, 255, .28);\n    border-radius: 2px;\n    transform: translateX(-50%) rotate(-3deg);\n  }\n  .memory-card::after {\n    content: \"\";\n    position: absolute;\n    bottom: 15px;\n    left: 50%;\n    width: 20px;\n    height: 2px;\n    background: rgba(201, 162, 74, .72);\n    transform: translateX(-50%);\n  }\n  .memory-card.c2 {\n    width: clamp(180px, 20vw, 238px);\n    z-index: 3;\n  }\n  .memory-card-photo {\n    width: 100%;\n    height: 100%;\n    overflow: hidden;\n    padding: 10px;\n    border-radius: 8px;\n    background: #fffdf7;\n    box-shadow: inset 0 0 0 1px rgba(184, 145, 60, .22);\n  }\n  .memory-card-photo img {\n    width: 100%;\n    height: 100%;\n    object-fit: cover;\n    border-radius: 5px;\n    display: block;\n  }\n  .album-overlay.spread .memory-card { opacity: 1; }\n  .album-overlay.spread .memory-card.c1 {\n    left: 20%;\n    top: 37%;\n    transform: translate(-50%, 8px) rotate(-5deg) scale(1);\n    transition-delay: .05s;\n  }\n  .album-overlay.spread .memory-card.c2 {\n    left: 50%;\n    top: 33%;\n    transform: translate(-50%, -6px) rotate(1deg) scale(1.05);\n    transition-delay: .12s;\n  }\n  .album-overlay.spread .memory-card.c3 {\n    left: 80%;\n    top: 37%;\n    transform: translate(-50%, 8px) rotate(5deg) scale(1);\n    transition-delay: .19s;\n  }\n  .album-close {\n    position: absolute;\n    top: 18px;\n    right: 20px;\n    border: none;\n    background: transparent;\n    color: var(--gold-light);\n    font-size: 26px;\n    line-height: 1;\n    cursor: pointer;\n  }\n  @media (max-width: 640px) {\n    .memory-board { height: min(52vh, 430px); }\n    .memory-card { width: 28vw; }\n    .memory-card.c2 { width: 30vw; }\n    .album-overlay.spread .memory-card.c1 {\n      left: 18%;\n      top: 43%;\n      transform: translate(-50%, 0) rotate(-5deg) scale(.82);\n    }\n    .album-overlay.spread .memory-card.c2 {\n      left: 50%;\n      top: 39%;\n      transform: translate(-50%, -4px) rotate(0deg) scale(.82);\n    }\n    .album-overlay.spread .memory-card.c3 {\n      left: 82%;\n      top: 43%;\n      transform: translate(-50%, 0) rotate(5deg) scale(.82);\n    }\n    .album-overlay { padding: 24px 12px; }\n    .album-stage { transform: translateY(12px); }\n    .album-heading { top: 30px; }\n    body.album-open .book { transform: translateX(0) translateY(14px); }\n    .album-people {\n      position: relative;\n      top: 20px;\n      gap: 2px 2px;\n      margin: 18px 0 0;\n    }\n    .album-pair { gap: 8px; }\n    .album-role { font-size: clamp(20px, 6vw, 26px); }\n    .album-name { font-size: clamp(48px, 14.4vw, 62px); letter-spacing: .01em; }\n    .album-name.is-cjk { font-size: clamp(34px, 10.4vw, 44px); letter-spacing: .04em; }\n  }\n  @media (min-width: 641px) and (max-width: 760px) {\n    .album-people { top: -3px; }\n  }\n\n  .float-layer {\n    position: absolute;\n    inset: 0;\n    overflow: hidden;\n    transform-style: preserve-3d;\n  }\n  body:not(.is-open) .float-layer {\n    animation: cardFloat 4.6s ease-in-out infinite;\n  }\n  @keyframes cardFloat {\n    0%, 100% { transform: translateY(0); }\n    50%      { transform: translateY(-9px); }\n  }\n\n  /* ===== 信封：对齐原版交错比例，右缘藏进封面背后，整体轻倾 ===== */\n  .envelope {\n    position: absolute;\n    left: calc(var(--pw) * 0.16);\n    top: calc(var(--ph) * 0.05);\n    height: calc(var(--ph) * 0.92);\n    width: auto;\n    z-index: 1;\n    transform-origin: 60% 45%;\n    transform: rotate(-7deg);\n    filter: drop-shadow(0 20px 34px rgba(40, 25, 15, 0.30));\n    transition: opacity .5s ease, transform .55s ease-in;\n    pointer-events: none;\n  }\n  body.is-open .envelope {\n    opacity: 0;\n    transform: rotate(-7deg) translateY(18px) scale(.97);\n  }\n\n  /* ===== 右页：祝福语内页（闭合时被封面盖住） ===== */\n  .page-right {\n    position: absolute;\n    left: var(--pw);\n    top: 0;\n    width: var(--pw);\n    height: 100%;\n    z-index: 2;\n    border-radius: 4px 10px 10px 4px;\n    overflow: hidden;\n    box-shadow:\n      0 22px 50px rgba(47, 93, 58, 0.20),\n      inset 20px 0 26px -22px rgba(70, 50, 25, 0.45);\n    background: #ece5d5;\n  }\n  .page-right img { width: 100%; height: 100%; display: block; }\n\n  /* 右页祝福文字（叠在留白区，可随时修改文案） */\n  .message {\n    position: absolute;\n    left: 8%;\n    width: 58%;\n    top: 33%;\n    text-align: center;\n    color: var(--wine);\n  }\n  .message p { margin: 0; }\n  .message .msg-to {\n    font-size: calc(var(--pw) * 0.052 * var(--msg-scale, 1));\n    line-height: 1.3;\n    letter-spacing: .02em;\n    margin-bottom: calc(var(--pw) * 0.02);\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n  }\n  .message .msg-body {\n    font-size: calc(var(--pw) * 0.048 * var(--msg-scale, 1));\n    line-height: 1.55;\n    font-weight: 500;\n    letter-spacing: .015em;\n    white-space: pre-line;\n    overflow-wrap: anywhere;\n  }\n  .message .msg-sign {\n    margin-top: calc(var(--pw) * 0.055);\n    font-family: var(--font-script);\n    font-size: calc(var(--pw) * 0.09 * var(--msg-scale, 1));\n    line-height: 1.1;\n    color: #8a2b34;\n    white-space: pre-line;\n  }\n  .message .msg-from {\n    margin-top: calc(var(--pw) * 0.03);\n    font-size: calc(var(--pw) * 0.05 * var(--msg-scale, 1));\n    line-height: 1.35;\n    letter-spacing: .05em;\n    color: var(--wine);\n  }\n  .message .msg-from[hidden] { display: none; }\n  .message .msg-to, .message .msg-from {\n    white-space: normal;\n    overflow: visible;\n    overflow-wrap: anywhere;\n    text-wrap: balance;\n  }\n\n  /* ===== 贴纸小礼券（贴在信末，点击展开礼券弹窗） ===== */\n  .message .postscript {\n    margin-top: calc(var(--pw) * 0.035 * var(--msg-scale, 1));\n    padding-top: calc(var(--pw) * 0.02 * var(--msg-scale, 1));\n    border-top: 1px dashed rgba(201, 162, 74, .8);\n    text-align: center;\n  }\n  .message .postscript[hidden] { display: none; }\n  .message .postscript summary {\n    display: block;\n    margin: 0 auto;\n    padding: calc(var(--pw) * 0.016 * var(--msg-scale, 1)) 0 0;\n    list-style: none;\n    cursor: pointer;\n    border-radius: calc(var(--pw) * 0.03 * var(--msg-scale, 1));\n    -webkit-tap-highlight-color: transparent;\n  }\n  .message .postscript summary::-webkit-details-marker { display: none; }\n  .message .postscript summary:focus-visible { outline: 2px solid rgba(201, 162, 74, .85); outline-offset: 4px; }\n  .message .ps-ticket {\n    position: relative;\n    display: block;\n    width: 76%;\n    margin: 0 auto;\n    transform: rotate(-1.4deg);\n    transition: transform .26s cubic-bezier(.2, .72, .25, 1);\n  }\n  .message .ps-tape {\n    position: absolute;\n    left: 50%;\n    top: -.66em;\n    z-index: 1;\n    transform: translateX(-50%) rotate(-2.5deg);\n    padding: .06em .72em .12em;\n    font-family: var(--font-script);\n    font-size: calc(var(--pw) * 0.082 * var(--msg-scale, 1));\n    line-height: 1;\n    color: #f6e9c8;\n    background: linear-gradient(180deg, #d9b45e, #b98c36 55%, #96702a);\n    box-shadow: 0 1px 2px rgba(70, 45, 15, .3), inset 0 1px rgba(255, 244, 210, .45);\n    clip-path: polygon(2% 8%, 98% 0, 100% 90%, 0 100%);\n    white-space: nowrap;\n  }\n  .message .ps-coupon {\n    display: block;\n    width: 100%;\n    height: auto;\n    aspect-ratio: 1200 / 488;\n    user-select: none;\n    -webkit-user-drag: none;\n    filter: drop-shadow(0 1px 1px rgba(70, 45, 30, .25)) drop-shadow(0 4px 7px rgba(70, 45, 30, .28));\n  }\n  .message .postscript summary:hover .ps-ticket,\n  .message .postscript summary:focus-visible .ps-ticket { transform: rotate(-.3deg) translateY(-2px); }\n  .message .postscript summary:active .ps-ticket { transform: rotate(-1deg) scale(.98); }\n\n  /* ===== 翻动的封面页（正面=封面，背面=左内页） ===== */\n  .leaf {\n    position: absolute;\n    left: var(--pw);\n    top: 0;\n    width: var(--pw);\n    height: 100%;\n    z-index: 3;\n    transform-origin: left center;\n    transform-style: preserve-3d;\n    transition: transform 1.15s var(--flip-ease);\n  }\n  body.is-open .leaf { transform: rotateY(-180deg); }\n\n  .face {\n    position: absolute;\n    inset: 0;\n    border-radius: 10px 4px 4px 10px;\n    overflow: hidden;\n    backface-visibility: hidden;\n    -webkit-backface-visibility: hidden;\n    background: #ece5d5;\n  }\n  .face img { width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }\n\n  .face.front {\n    box-shadow:\n      0 24px 55px rgba(20, 40, 30, 0.34),\n      inset -14px 0 22px -18px rgba(70, 50, 25, 0.4);\n  }\n\n  /* 封面标题（叠在顶部留白区） */\n  .cover-title {\n    position: absolute;\n    top: 3.2%;\n    left: 9%;\n    right: 9%;\n    text-align: center;\n    color: var(--gold-light);\n    font-family: var(--font-script);\n    line-height: .98;\n    text-shadow: 0 2px 10px rgba(0, 0, 0, .45), 0 0 18px rgba(236, 208, 137, .25);\n    pointer-events: none;\n  }\n  .cover-title .t1 {\n    display: block;\n    font-size: calc(var(--pw) * 0.155);\n  }\n  .cover-title .t2 {\n    display: block;\n    font-size: calc(var(--pw) * 0.128);\n    margin-top: calc(var(--pw) * 0.012);\n  }\n  .face.back {\n    transform: rotateY(180deg);\n    border-radius: 4px 10px 10px 4px;\n    box-shadow: inset -20px 0 26px -22px rgba(70, 50, 25, 0.45);\n  }\n\n  /* 封面一道缓慢扫过的光泽，提示可点击 */\n  .face.front::after {\n    content: \"\";\n    position: absolute;\n    inset: 0;\n    background: linear-gradient(115deg,\n      rgba(255,255,255,0) 30%,\n      rgba(255,255,255,.28) 48%,\n      rgba(255,255,255,0) 62%);\n    transform: translateX(-120%);\n    animation: sheen 3.6s ease-in-out infinite;\n    pointer-events: none;\n  }\n  @keyframes sheen {\n    0%, 55% { transform: translateX(-120%); }\n    85%,100% { transform: translateX(120%); }\n  }\n  body.is-open .face.front::after { animation: none; opacity: 0; }\n\n  /* ===== 语音留言播放器（有录音时才显示） ===== */\n  .voice-note {\n    position: fixed;\n    right: clamp(12px, 3.4vw, 40px);\n    top: max(14px, 2.8vh);\n    z-index: 7;\n    display: flex;\n    align-items: center;\n    gap: 6px;\n    padding: 3px 10px 3px 3px;\n    border-radius: 999px;\n    background: rgba(250, 245, 234, .62);\n    border: 1px solid rgba(176, 141, 80, .5);\n    box-shadow: 0 2px 9px rgba(86, 63, 32, .10), inset 0 0 0 2px rgba(255, 252, 243, .28);\n    backdrop-filter: blur(10px);\n  }\n  .voice-note[hidden] { display: none; }\n  .voice-play {\n    width: 22px;\n    height: 22px;\n    flex: 0 0 auto;\n    display: grid;\n    place-items: center;\n    border: 1px solid rgba(232, 204, 143, .72);\n    border-radius: 50%;\n    background: radial-gradient(circle at 30% 25%, #9a3340, var(--wine));\n    box-shadow: 0 2px 5px rgba(124, 35, 48, .28);\n    cursor: pointer;\n    -webkit-tap-highlight-color: transparent;\n  }\n  .voice-play:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }\n  .voice-play-icon {\n    width: 0;\n    height: 0;\n    border-left: 6px solid var(--gold-light);\n    border-top: 4px solid transparent;\n    border-bottom: 4px solid transparent;\n    margin-left: 2px;\n  }\n  .voice-note.playing .voice-play-icon {\n    width: 6px;\n    height: 8px;\n    margin-left: 0;\n    border: none;\n    background: linear-gradient(90deg, var(--gold-light) 0 35%, transparent 35% 65%, var(--gold-light) 65% 100%);\n  }\n  .voice-meta {\n    display: flex;\n    flex-direction: column;\n    gap: 2px;\n    min-width: 0;\n  }\n  .voice-title {\n    font-family: var(--font-serif);\n    font-size: 9px;\n    line-height: 1;\n    letter-spacing: .12em;\n    text-transform: uppercase;\n    color: #756042;\n    white-space: nowrap;\n  }\n  .voice-bar {\n    width: clamp(42px, 4.4vw, 56px);\n    height: 2.5px;\n    border-radius: 999px;\n    background: rgba(138, 106, 54, .2);\n    overflow: hidden;\n    cursor: pointer;\n  }\n  .voice-fill {\n    display: block;\n    width: 0;\n    height: 100%;\n    border-radius: inherit;\n    background: linear-gradient(90deg, #b3863c, var(--gold-light));\n    transition: width .12s linear;\n  }\n  .voice-audio { display: none; }\n\n  /* ===== 开合滑动开关 ===== */\n  .switch {\n    --thumb-w: 86px;\n    --travel: 92px;\n    position: relative;\n    display: inline-flex;\n    align-items: center;\n    width: 188px;\n    height: 48px;\n    padding: 5px;\n    border: none;\n    border-radius: 999px;\n    background: rgba(255, 255, 255, 0.72);\n    box-shadow: 0 4px 18px rgba(47, 93, 58, 0.14), inset 0 0 0 1px rgba(201, 162, 74, .22);\n    cursor: pointer;\n    touch-action: none;\n    user-select: none;\n    -webkit-tap-highlight-color: transparent;\n  }\n  .switch-thumb {\n    position: absolute;\n    top: 5px;\n    left: 5px;\n    width: var(--thumb-w);\n    height: 38px;\n    border-radius: 999px;\n    background: #fffdf7;\n    box-shadow: 0 2px 10px rgba(40, 30, 15, .16);\n    transition: transform .35s cubic-bezier(.3, .8, .3, 1);\n    pointer-events: none;\n  }\n  .switch[aria-checked=\"true\"] .switch-thumb { transform: translateX(var(--travel)); }\n  .switch.dragging .switch-thumb { transition: none; }\n  .switch-label {\n    position: relative;\n    z-index: 1;\n    flex: 1 1 0;\n    text-align: center;\n    font-family: var(--font-serif);\n    font-size: 15px;\n    letter-spacing: .08em;\n    color: #8d8270;\n    transition: color .3s;\n    pointer-events: none;\n  }\n  .switch[aria-checked=\"false\"] .switch-closed,\n  .switch[aria-checked=\"true\"] .switch-open {\n    color: var(--green);\n    font-weight: 600;\n  }\n\n  .sr-only {\n    position: absolute; width: 1px; height: 1px;\n    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;\n  }\n\n  @media (max-width: 560px) {\n    body { gap: 14px; padding: 20px 12px; }\n    .switch { --thumb-w: 76px; --travel: 82px; width: 168px; height: 44px; }\n    .switch-thumb { height: 34px; }\n    .switch-label { font-size: 14px; }\n    /* 窄屏把雪人抬到开关上方，避免与开关重叠 */\n    .snowman-scene { bottom: calc(max(16px, 3.2vh) + 62px); }\n  }\n\n  /* ===== 圣诞树入口：原图居中 + 左右/上下同色渐变延伸，点树顶星星落雪进入 ===== */\n  .gate {\n    --fw: min(100vw, 75vh);\n    --fh: min(133.3333vw, 100vh);\n    --sw: calc((100vw - var(--fw)) / 2);\n    --ch: calc((100vh - var(--fh)) / 2);\n    position: fixed;\n    inset: 0;\n    z-index: 50;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    overflow: hidden;\n    background: #cbbba4;\n    -webkit-tap-highlight-color: transparent;\n    transition: opacity .9s ease, transform 1.05s var(--flip-ease), visibility .9s;\n  }\n  .gate[hidden] { display: none; }\n  .gate-bg { position: absolute; inset: 0; pointer-events: none; }\n  .gate-bg-side,\n  .gate-bg-cap { position: absolute; display: block; }\n  /* 左右：按原图左右边缘的米色向下平滑延伸 */\n  .gate-bg-side.left {\n    left: 0; top: 0; bottom: 0;\n    width: calc(var(--sw) + 4px);\n    background: linear-gradient(180deg,\n      #aa9a82 0%, #b29d84 5%, #b7a48b 10%, #bbab93 15%, #c2b29a 20%, #c7b6a1 25%,\n      #cfbeab 30%, #cbbaa4 35%, #cbb8a1 40%, #ccb9a2 45%, #ccb9a2 50%, #c9b49b 55%,\n      #c6b098 60%, #c5b29b 65%, #c5b29b 70%, #c6b39c 75%, #c0ad94 80%, #d7c7b6 85%,\n      #ded0c0 90%, #dfd1c1 95%, #decebf 100%);\n  }\n  .gate-bg-side.right {\n    right: 0; top: 0; bottom: 0;\n    width: calc(var(--sw) + 4px);\n    background: linear-gradient(180deg,\n      #a8957c 0%, #ac9980 5%, #af9c83 10%, #b6a38a 15%, #bbab93 20%, #bca990 25%,\n      #b7a68c 30%, #b8a58c 35%, #b5a289 40%, #b19c83 45%, #aa9377 50%, #a48a6f 55%,\n      #9c8163 60%, #998062 65%, #8f7457 70%, #8a6f52 75%, #94795b 80%, #957a5c 85%,\n      #b09f85 90%, #c6b4a1 95%, #c9baa6 100%);\n  }\n  /* 上下：竖屏手机上按原图上下边缘的米色左右平滑延伸 */\n  .gate-bg-cap.top {\n    left: 0; right: 0; top: 0;\n    height: calc(var(--ch) + 4px);\n    background: linear-gradient(90deg,\n      #aa9a82 0%, #b7a189 10%, #bead93 20%, #c4b39b 30%, #c6b39c 40%, #c6b39a 50%,\n      #c5af99 60%, #c0ab92 70%, #b9a48b 80%, #b19c83 90%, #a8957c 100%);\n  }\n  .gate-bg-cap.bottom {\n    left: 0; right: 0; bottom: 0;\n    height: calc(var(--ch) + 4px);\n    background: linear-gradient(90deg,\n      #decebf 0%, #ddcfbf 10%, #ddcfbf 20%, #ddcfbd 30%, #dbcebc 40%, #d7c9b7 50%,\n      #d8c9b5 60%, #d4c5af 70%, #cfbeab 80%, #c8b7a4 90%, #c9baa6 100%);\n  }\n  .gate-frame {\n    position: relative;\n    z-index: 1;\n    width: var(--fw);\n    height: var(--fh);\n    flex: 0 0 auto;\n    overflow: hidden;\n  }\n  .gate-scene {\n    position: absolute;\n    inset: 0;\n    transform: translate3d(var(--px, 0px), var(--py, 0px), 0);\n    transition: transform .38s cubic-bezier(.22, .61, .36, 1);\n    will-change: transform;\n  }\n  .gate-photo {\n    width: 100%;\n    height: 100%;\n    object-fit: cover;\n    display: block;\n    user-select: none;\n    -webkit-user-drag: none;\n  }\n  /* 照片上下边缘与延伸背景同色羽化，消除拼接白线 */\n  @media (min-aspect-ratio: 4/3) {\n    .gate-scene::before,\n    .gate-scene::after {\n      content: \"\";\n      position: absolute;\n      top: 0;\n      bottom: 0;\n      width: 44px;\n      z-index: 2;\n      pointer-events: none;\n    }\n    .gate-scene::before {\n      left: 0;\n      background: linear-gradient(180deg,\n        #aa9a82 0%, #b29d84 5%, #b7a48b 10%, #bbab93 15%, #c2b29a 20%, #c7b6a1 25%,\n        #cfbeab 30%, #cbbaa4 35%, #cbb8a1 40%, #ccb9a2 45%, #ccb9a2 50%, #c9b49b 55%,\n        #c6b098 60%, #c5b29b 65%, #c5b29b 70%, #c6b39c 75%, #c0ad94 80%, #d7c7b6 85%,\n        #ded0c0 90%, #dfd1c1 95%, #decebf 100%);\n      -webkit-mask-image: linear-gradient(to right, #000 0%, rgba(0, 0, 0, .75) 45%, transparent 100%);\n      mask-image: linear-gradient(to right, #000 0%, rgba(0, 0, 0, .75) 45%, transparent 100%);\n    }\n    .gate-scene::after {\n      right: 0;\n      background: linear-gradient(180deg,\n        #a8957c 0%, #ac9980 5%, #af9c83 10%, #b6a38a 15%, #bbab93 20%, #bca990 25%,\n        #b7a68c 30%, #b8a58c 35%, #b5a289 40%, #b19c83 45%, #aa9377 50%, #a48a6f 55%,\n        #9c8163 60%, #998062 65%, #8f7457 70%, #8a6f52 75%, #94795b 80%, #957a5c 85%,\n        #b09f85 90%, #c6b4a1 95%, #c9baa6 100%);\n      -webkit-mask-image: linear-gradient(to left, #000 0%, rgba(0, 0, 0, .75) 45%, transparent 100%);\n      mask-image: linear-gradient(to left, #000 0%, rgba(0, 0, 0, .75) 45%, transparent 100%);\n    }\n  }\n  .gate-frame::before,\n  .gate-frame::after {\n    content: \"\";\n    position: absolute;\n    left: 0;\n    right: 0;\n    z-index: 2;\n    pointer-events: none;\n  }\n  .gate-frame::before {\n    top: 0;\n    height: 24px;\n    background: linear-gradient(90deg,\n      #aa9a82 0%, #b7a189 10%, #bead93 20%, #c4b39b 30%, #c6b39c 40%, #c6b39a 50%,\n      #c5af99 60%, #c0ab92 70%, #b9a48b 80%, #b19c83 90%, #a8957c 100%);\n    -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, .82) 38%, transparent 100%);\n    mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, .82) 38%, transparent 100%);\n  }\n  .gate-frame::after {\n    bottom: 0;\n    height: 16px;\n    background: linear-gradient(90deg,\n      #decebf 0%, #ddcfbf 10%, #ddcfbf 20%, #ddcfbd 30%, #dbcebc 40%, #d7c9b7 50%,\n      #d8c9b5 60%, #d4c5af 70%, #cfbeab 80%, #c8b7a4 90%, #c9baa6 100%);\n    -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, .82) 38%, transparent 100%);\n    mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, .82) 38%, transparent 100%);\n  }\n  /* 树顶星星点击热区 */\n  .gate-star {\n    position: absolute;\n    left: 50%;\n    top: 10%;\n    width: 22%;\n    height: 20%;\n    transform: translate(-50%, -50%);\n    border: none;\n    border-radius: 50%;\n    background: transparent;\n    cursor: pointer;\n    z-index: 3;\n    -webkit-tap-highlight-color: transparent;\n    transition: opacity .3s ease;\n  }\n  .gate-star::before {\n    content: \"\";\n    position: absolute;\n    inset: 10%;\n    border-radius: 50%;\n    background: radial-gradient(circle, rgba(255, 240, 190, .65) 0%, rgba(240, 205, 120, .32) 40%, rgba(240, 205, 120, 0) 72%);\n    filter: blur(2px);\n    animation: starPulse 2.2s ease-in-out infinite;\n    pointer-events: none;\n  }\n  .gate-star::after {\n    content: \"\";\n    position: absolute;\n    inset: -8%;\n    border-radius: 50%;\n    background: repeating-conic-gradient(from 0deg, rgba(255, 241, 196, .72) 0deg 1.6deg, transparent 1.6deg 14deg);\n    -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, .95) 0 12%, rgba(0, 0, 0, .42) 34%, transparent 66%);\n    mask-image: radial-gradient(circle, rgba(0, 0, 0, .95) 0 12%, rgba(0, 0, 0, .42) 34%, transparent 66%);\n    opacity: .8;\n    animation: starRays 16s linear infinite;\n    pointer-events: none;\n  }\n  @keyframes starRays {\n    from { transform: rotate(0deg); }\n    to   { transform: rotate(360deg); }\n  }\n\n  /* 树上灯串、饰品微光与金尘（纯叠加层，不改原图） */\n  .gate-lights,\n  .gate-dust {\n    position: absolute;\n    inset: 0;\n    z-index: 2;\n    pointer-events: none;\n    transition: opacity .5s ease;\n  }\n  .gate-dust { overflow: hidden; }\n  .gate-glint {\n    position: absolute;\n    left: var(--x);\n    top: var(--y);\n    width: var(--s, 3%);\n    aspect-ratio: 1;\n    border-radius: 50%;\n    background: radial-gradient(circle, rgba(255, 252, 232, 1) 0%, rgba(255, 214, 118, .92) 26%, rgba(243, 171, 62, .42) 52%, rgba(243, 168, 58, 0) 74%);\n    filter: drop-shadow(0 0 7px rgba(255, 188, 70, .85));\n    opacity: 0;\n    transform: translate(-50%, -50%) scale(.55);\n    animation: glintTwinkle var(--d, 3.4s) ease-in-out var(--dl, 0s) infinite;\n    will-change: opacity, transform;\n  }\n  .gate-glint.spark {\n    width: var(--s, 1.5%);\n    border-radius: 0;\n    background: rgba(255, 242, 196, 1);\n    clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);\n    filter: drop-shadow(0 0 7px rgba(245, 188, 80, .9));\n    animation-name: sparkleTwinkle;\n  }\n  @keyframes glintTwinkle {\n    0%, 100% { opacity: calc(var(--peak, .85) * .16); transform: translate(-50%, -50%) scale(.68); }\n    42%      { opacity: var(--peak, .85); transform: translate(-50%, -50%) scale(1.08); }\n    58%      { opacity: calc(var(--peak, .85) * .5); transform: translate(-50%, -50%) scale(.9); }\n  }\n  @keyframes sparkleTwinkle {\n    0%, 100% { opacity: .06; transform: translate(-50%, -50%) scale(.42) rotate(0deg); }\n    46%      { opacity: 1; transform: translate(-50%, -50%) scale(1.18) rotate(24deg); }\n    62%      { opacity: .4; transform: translate(-50%, -50%) scale(.82) rotate(36deg); }\n  }\n  .gate-dust-mote {\n    position: absolute;\n    left: var(--x);\n    top: var(--y);\n    width: var(--s, 4px);\n    aspect-ratio: 1;\n    border-radius: 50%;\n    background: radial-gradient(circle, rgba(255, 247, 208, 1) 0%, rgba(246, 190, 92, .85) 42%, rgba(240, 175, 70, 0) 74%);\n    opacity: 0;\n    animation: dustFloat var(--d, 7s) ease-in-out var(--dl, 0s) infinite;\n    will-change: opacity, transform;\n  }\n  .gate-dust-mote.star {\n    border-radius: 0;\n    background: rgba(255, 238, 185, .92);\n    clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);\n    filter: drop-shadow(0 0 4px rgba(255, 214, 130, .8));\n  }\n  @keyframes dustFloat {\n    0%   { opacity: 0; transform: translate3d(0, 24px, 0) scale(.45); }\n    18%  { opacity: var(--peak, .8); }\n    52%  { opacity: calc(var(--peak, .8) * .72); transform: translate3d(var(--dx, 14px), -24px, 0) scale(1); }\n    82%  { opacity: calc(var(--peak, .8) * .4); }\n    100% { opacity: 0; transform: translate3d(calc(var(--dx, 14px) * -1), -68px, 0) scale(.6); }\n  }\n\n  /* 点击星星：星芒爆发 + 灯串逐颗点亮 */\n  .gate-ignite {\n    position: absolute;\n    left: 50%;\n    top: 10%;\n    width: 64px;\n    aspect-ratio: 1;\n    transform: translate(-50%, -50%) scale(.2);\n    border-radius: 50%;\n    background: radial-gradient(circle, rgba(255, 250, 224, .95) 0%, rgba(255, 224, 148, .58) 30%, rgba(255, 205, 110, .2) 56%, transparent 72%);\n    opacity: 0;\n    pointer-events: none;\n    z-index: 4;\n    mix-blend-mode: screen;\n  }\n  .gate.is-lighting .gate-ignite { animation: igniteWave .95s cubic-bezier(.18, .72, .22, 1) forwards; }\n  @keyframes igniteWave {\n    0%   { opacity: 0; transform: translate(-50%, -50%) scale(.2); }\n    16%  { opacity: 1; }\n    100% { opacity: 0; transform: translate(-50%, -50%) scale(12); }\n  }\n  .gate.is-lighting .gate-glint {\n    animation: glintIgnite .72s ease-out both;\n    animation-delay: calc(var(--i, 0) * 34ms);\n  }\n  @keyframes glintIgnite {\n    0%   { opacity: .2; transform: translate(-50%, -50%) scale(.6); }\n    38%  { opacity: 1; transform: translate(-50%, -50%) scale(1.7); }\n    100% { opacity: var(--peak, .85); transform: translate(-50%, -50%) scale(1.02); }\n  }\n  .gate.is-lighting .gate-star::before { animation: starPulse .55s ease-in-out infinite; }\n  .gate.is-lighting .gate-star::after { animation-duration: 2.2s; opacity: 1; }\n\n  .gate-star:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 4px; }\n  @keyframes starPulse {\n    0%, 100% { opacity: .35; transform: scale(.9); }\n    50%      { opacity: .95; transform: scale(1.1); }\n  }\n  .gate-hint {\n    position: absolute;\n    left: 50%;\n    bottom: max(22px, 4.5vh);\n    transform: translateX(-50%);\n    z-index: 4;\n    margin: 0;\n    padding: 7px 18px;\n    border-radius: 999px;\n    background: rgba(250, 245, 234, .8);\n    border: 1px solid rgba(176, 141, 80, .42);\n    box-shadow: 0 4px 14px rgba(86, 63, 32, .14);\n    -webkit-backdrop-filter: blur(8px);\n    backdrop-filter: blur(8px);\n    color: #4a3520;\n    font-size: clamp(13px, 1.7vh, 17px);\n    letter-spacing: .18em;\n    text-shadow: none;\n    white-space: nowrap;\n    animation: gateBreath 2.8s ease-in-out infinite;\n    transition: opacity .3s ease;\n    pointer-events: none;\n  }\n  @keyframes gateBreath {\n    0%, 100% { opacity: .82; }\n    50%      { opacity: 1; }\n  }\n  .gate.is-hinting .gate-star::before { animation: starPulse .85s ease-in-out 2; }\n  .gate.is-snowing .gate-star,\n  .gate.is-snowing .gate-hint { opacity: 0; pointer-events: none; }\n  .gate.is-snowing .gate-star::before,\n  .gate.is-snowing .gate-star::after { animation: none; opacity: 0; }\n  .gate.is-snowing .gate-lights { opacity: .62; }\n  .gate.is-snowing .gate-dust { opacity: .65; }\n\n  /* 全屏落雪 */\n  .gate-snow {\n    position: absolute;\n    inset: 0;\n    z-index: 3;\n    overflow: hidden;\n    pointer-events: none;\n  }\n  .gate-flake {\n    position: absolute;\n    top: -6vh;\n    border-radius: 50%;\n    background: #fff;\n    box-shadow: 0 0 6px rgba(255, 255, 255, .55);\n    opacity: 0;\n    animation: gateSnowFall var(--d, 1.4s) linear var(--delay, 0s) forwards;\n  }\n  .gate-flake.gold {\n    border-radius: 0;\n    background: #ecd089;\n    box-shadow: 0 0 8px rgba(255, 220, 140, .65);\n    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);\n  }\n  @keyframes gateSnowFall {\n    0%   { transform: translate3d(0, -8vh, 0) rotate(0deg); opacity: 0; }\n    12%  { opacity: var(--o, .9); }\n    85%  { opacity: var(--o, .9); }\n    100% { transform: translate3d(var(--drift, 0px), 112vh, 0) rotate(var(--spin, 300deg)); opacity: 0; }\n  }\n\n  .gate.is-leaving {\n    opacity: 0;\n    transform: scale(1.06);\n    visibility: hidden;\n    pointer-events: none;\n  }\n  .gate.is-leaving .gate-scene { transform: translate3d(0, 0, 0) scale(1.04); }\n  .gate.is-leaving .gate-ignite { display: none; }\n  .gate.is-leaving .gate-hint { animation: none; }\n\n  body.has-gate .stage {\n    opacity: 0;\n    transform: scale(.965);\n    filter: blur(3px);\n    transition: opacity .9s ease, transform 1.05s var(--flip-ease), filter .9s ease;\n  }\n  body.has-gate.gate-opened .stage {\n    opacity: 1;\n    transform: none;\n    filter: none;\n  }\n  body.has-gate .snowman-scene,\n  body.has-gate .controls,\n  body.has-gate .voice-note {\n    opacity: 0;\n    transition: opacity .9s ease;\n  }\n  body.has-gate.gate-opened .snowman-scene,\n  body.has-gate.gate-opened .controls,\n  body.has-gate.gate-opened .voice-note { opacity: 1; }\n  /* 相册是独立页且自带关闭按钮，语音条会压在关闭按钮上，相册里隐藏 */\n  body.has-gate.gate-opened.album-open .voice-note { opacity: 0; pointer-events: none; }\n\n  /* ===== 声音开关（左上角，与右上角语音条呼应） ===== */\n  .sound-toggle {\n    position: fixed;\n    left: clamp(12px, 3.4vw, 40px);\n    top: max(14px, 2.8vh);\n    z-index: 60;\n    width: 38px;\n    height: 38px;\n    border-radius: 50%;\n    display: grid;\n    place-items: center;\n    cursor: pointer;\n    color: #6d4a2a;\n    background: rgba(250, 245, 234, .68);\n    border: 1px solid rgba(176, 141, 80, .52);\n    box-shadow: 0 2px 9px rgba(86, 63, 32, .12), inset 0 0 0 2px rgba(255, 252, 243, .3);\n    -webkit-backdrop-filter: blur(10px);\n    backdrop-filter: blur(10px);\n    -webkit-tap-highlight-color: transparent;\n    transition: transform .2s ease, background .2s ease;\n  }\n  .sound-toggle:hover { background: rgba(250, 245, 234, .86); }\n  .sound-toggle:active { transform: scale(.94); }\n  .sound-toggle:focus-visible { outline: 2px solid #c9a24a; outline-offset: 2px; }\n  .sound-toggle svg { width: 19px; height: 19px; display: block; }\n  .sound-toggle .slash { display: none; }\n  .sound-toggle[aria-pressed=\"false\"] .slash { display: block; }\n  .sound-toggle[aria-pressed=\"false\"] .wave { opacity: .22; }\n";
+ document.querySelector('meta[name=theme-color]').content='#ece2cd';
+ document.body.className='has-gate';
+ document.body.innerHTML="\u003cbutton class=\"sound-toggle\" id=\"soundToggle\" type=\"button\" aria-label=\"Turn off music and sound\" aria-pressed=\"true\" title=\"Turn off music and sound\">\u003csvg viewBox=\"0 0 24 24\" aria-hidden=\"true\">\u003cpath d=\"M3 9h4l5-5v16l-5-4H3z\" fill=\"currentColor\"/>\u003cpath class=\"wave\" d=\"M15.6 8.4c2.4 2.1 2.4 5.1 0 7.2M18.6 5.6c4 3.6 4 9.2 0 12.8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\"/>\u003cpath class=\"slash\" d=\"M4 4l16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>\u003c/svg>\u003c/button>\n\n  \u003cdiv class=\"gate\" id=\"gate\" aria-label=\"Christmas tree entrance\">\n    \u003cdiv class=\"gate-bg\" aria-hidden=\"true\">\n      \u003cspan class=\"gate-bg-side left\">\u003c/span>\n      \u003cspan class=\"gate-bg-side right\">\u003c/span>\n      \u003cspan class=\"gate-bg-cap top\">\u003c/span>\n      \u003cspan class=\"gate-bg-cap bottom\">\u003c/span>\n    \u003c/div>\n    \u003cdiv class=\"gate-frame\">\n      \u003cdiv class=\"gate-scene\">\n        \u003cimg class=\"gate-photo\" src=\"./gilded/gate.webp\" alt=\"Christmas tree hung with gifts and golden bells\">\n        \u003cdiv class=\"gate-lights\" aria-hidden=\"true\">\n          \u003cspan class=\"gate-glint\" style=\"--x:46%;--y:32%;--s:5%;--peak:.95;--d:3.4s;--dl:-.4s\">\u003c/span>\n          \u003cspan class=\"gate-glint\" style=\"--x:66%;--y:37%;--s:4.5%;--peak:.88;--d:3.9s;--dl:-2.1s\">\u003c/span>\n          \u003cspan class=\"gate-glint\" style=\"--x:31%;--y:41%;--s:4.8%;--peak:.95;--d:3.1s;--dl:-1.3s\">\u003c/span>\n          \u003cspan class=\"gate-glint\" style=\"--x:26%;--y:52%;--s:4.5%;--peak:.85;--d:3.8s;--dl:-3.4s\">\u003c/span>\n          \u003cspan class=\"gate-glint\" style=\"--x:72%;--y:48%;--s:4.5%;--peak:.9;--d:3.5s;--dl:-.9s\">\u003c/span>\n          \u003cspan class=\"gate-glint\" style=\"--x:67%;--y:58%;--s:4.8%;--peak:.92;--d:4.1s;--dl:-2.8s\">\u003c/span>\n          \u003cspan class=\"gate-glint\" style=\"--x:45%;--y:50%;--s:4.2%;--peak:.82;--d:3.6s;--dl:-1.8s\">\u003c/span>\n          \u003cspan class=\"gate-glint\" style=\"--x:36%;--y:68%;--s:4.4%;--peak:.88;--d:4s;--dl:-4.1s\">\u003c/span>\n          \u003cspan class=\"gate-glint\" style=\"--x:55%;--y:73%;--s:4.4%;--peak:.82;--d:3.2s;--dl:-.2s\">\u003c/span>\n          \u003cspan class=\"gate-glint\" style=\"--x:53%;--y:43%;--s:4%;--peak:.84;--d:4.4s;--dl:-2.6s\">\u003c/span>\n          \u003cspan class=\"gate-glint\" style=\"--x:61%;--y:49%;--s:3.9%;--peak:.82;--d:3.7s;--dl:-3.1s\">\u003c/span>\n          \u003cspan class=\"gate-glint\" style=\"--x:38%;--y:56%;--s:4%;--peak:.85;--d:4.2s;--dl:-.7s\">\u003c/span>\n          \u003cspan class=\"gate-glint\" style=\"--x:70%;--y:64%;--s:4.3%;--peak:.9;--d:3.6s;--dl:-1.9s\">\u003c/span>\n          \u003cspan class=\"gate-glint\" style=\"--x:32%;--y:74%;--s:4.2%;--peak:.82;--d:3.9s;--dl:-3.8s\">\u003c/span>\n          \u003cspan class=\"gate-glint spark\" style=\"--x:58%;--y:54%;--s:2.7%;--d:4.2s;--dl:-1.5s\">\u003c/span>\n          \u003cspan class=\"gate-glint spark\" style=\"--x:42%;--y:62%;--s:2.5%;--d:4.8s;--dl:-3.6s\">\u003c/span>\n          \u003cspan class=\"gate-glint spark\" style=\"--x:68%;--y:41%;--s:2.4%;--d:3.9s;--dl:-2.4s\">\u003c/span>\n          \u003cspan class=\"gate-glint spark\" style=\"--x:62%;--y:72%;--s:2.4%;--d:4.5s;--dl:-.8s\">\u003c/span>\n          \u003cspan class=\"gate-glint spark\" style=\"--x:29%;--y:59%;--s:2.2%;--d:4.1s;--dl:-4.7s\">\u003c/span>\n          \u003cspan class=\"gate-glint spark\" style=\"--x:49%;--y:56%;--s:1.7%;--d:4.7s;--dl:-2.9s\">\u003c/span>\n          \u003cspan class=\"gate-glint spark\" style=\"--x:57%;--y:67%;--s:1.8%;--d:3.7s;--dl:-.5s\">\u003c/span>\n          \u003cspan class=\"gate-glint spark\" style=\"--x:35%;--y:47%;--s:2.1%;--d:4.4s;--dl:-3.2s\">\u003c/span>\n          \u003cspan class=\"gate-glint spark\" style=\"--x:66%;--y:64%;--s:1.7%;--d:4s;--dl:-1.4s\">\u003c/span>\n        \u003c/div>\n        \u003cdiv class=\"gate-dust\" aria-hidden=\"true\">\n          \u003cspan class=\"gate-dust-mote\" style=\"--x:12%;--y:34%;--s:4px;--d:7.5s;--dl:-1s;--dx:18px;--peak:.75\">\u003c/span>\n          \u003cspan class=\"gate-dust-mote star\" style=\"--x:20%;--y:62%;--s:6px;--d:8.8s;--dl:-3.2s;--dx:-16px;--peak:.8\">\u003c/span>\n          \u003cspan class=\"gate-dust-mote\" style=\"--x:27%;--y:26%;--s:3px;--d:6.8s;--dl:-4.4s;--dx:12px;--peak:.65\">\u003c/span>\n          \u003cspan class=\"gate-dust-mote\" style=\"--x:35%;--y:76%;--s:5px;--d:9.2s;--dl:-2.1s;--dx:-20px;--peak:.7\">\u003c/span>\n          \u003cspan class=\"gate-dust-mote star\" style=\"--x:43%;--y:20%;--s:7px;--d:8.2s;--dl:-5.1s;--dx:15px;--peak:.75\">\u003c/span>\n          \u003cspan class=\"gate-dust-mote\" style=\"--x:51%;--y:48%;--s:4px;--d:7.8s;--dl:-.6s;--dx:-13px;--peak:.7\">\u003c/span>\n          \u003cspan class=\"gate-dust-mote\" style=\"--x:58%;--y:80%;--s:5px;--d:8.6s;--dl:-3.7s;--dx:18px;--peak:.7\">\u003c/span>\n          \u003cspan class=\"gate-dust-mote star\" style=\"--x:65%;--y:31%;--s:6px;--d:7.2s;--dl:-2.8s;--dx:-15px;--peak:.75\">\u003c/span>\n          \u003cspan class=\"gate-dust-mote\" style=\"--x:73%;--y:57%;--s:4px;--d:9.5s;--dl:-4.8s;--dx:14px;--peak:.65\">\u003c/span>\n          \u003cspan class=\"gate-dust-mote\" style=\"--x:80%;--y:38%;--s:3px;--d:7.1s;--dl:-1.7s;--dx:-12px;--peak:.6\">\u003c/span>\n          \u003cspan class=\"gate-dust-mote star\" style=\"--x:85%;--y:70%;--s:6px;--d:8.4s;--dl:-5.5s;--dx:-16px;--peak:.75\">\u003c/span>\n          \u003cspan class=\"gate-dust-mote\" style=\"--x:16%;--y:80%;--s:4px;--d:8.9s;--dl:-3.3s;--dx:16px;--peak:.65\">\u003c/span>\n          \u003cspan class=\"gate-dust-mote\" style=\"--x:39%;--y:44%;--s:3px;--d:7.6s;--dl:-5.8s;--dx:11px;--peak:.6\">\u003c/span>\n          \u003cspan class=\"gate-dust-mote\" style=\"--x:61%;--y:22%;--s:4px;--d:8s;--dl:-1.2s;--dx:-14px;--peak:.65\">\u003c/span>\n          \u003cspan class=\"gate-dust-mote star\" style=\"--x:48%;--y:68%;--s:5px;--d:9s;--dl:-2.4s;--dx:13px;--peak:.7\">\u003c/span>\n          \u003cspan class=\"gate-dust-mote\" style=\"--x:77%;--y:78%;--s:3px;--d:7.4s;--dl:-4.2s;--dx:-11px;--peak:.6\">\u003c/span>\n        \u003c/div>\n        \u003cspan class=\"gate-ignite\" aria-hidden=\"true\">\u003c/span>\n      \u003c/div>\n      \u003cbutton class=\"gate-star\" id=\"gateStar\" type=\"button\" aria-label=\"Light the star atop the tree\">\u003c/button>\n    \u003c/div>\n    \u003cp class=\"gate-hint\">Tap the star atop the tree\u003c/p>\n    \u003cdiv class=\"gate-snow\" id=\"gateSnow\" aria-hidden=\"true\">\u003c/div>\n  \u003c/div>\n\n  \u003cdiv class=\"particles\" id=\"particles\" aria-hidden=\"true\">\u003c/div>\n\n  \u003cmain class=\"stage\">\n    \u003cdiv class=\"book\" id=\"book\" role=\"button\" tabindex=\"0\"\n         aria-label=\"Open the Christmas card\" aria-pressed=\"false\">\n      \u003cdiv class=\"float-layer\">\n        \u003cimg class=\"envelope\" src=\"./gilded/envelope.webp\" alt=\"\" aria-hidden=\"true\">\n\n        \u003cdiv class=\"page-right\">\n          \u003cimg src=\"./gilded/page-right.webp\" alt=\"Right page of the Gilded Greeting card: cream letter paper framed with gold holly and a wine-red ribbon\">\n          \u003cdiv class=\"message\">\n            \u003cp class=\"msg-to\">Dear \u003cspan data-gift=\"recipient\">friend\u003c/span>,\u003c/p>\n            \u003cp class=\"msg-body\" data-gift=\"message\">Wishing you days filled with love and joy during the holiday season.\u003c/p>\n            \u003cp class=\"msg-sign\" data-gift=\"ending\">Merry Christmas!\u003c/p>\n            \u003cp class=\"msg-from\" data-gift=\"signature\" hidden>DearC\u003c/p>\n            \u003cdetails class=\"postscript\" hidden>\u003csummary aria-label=\"P.S. Open your gift coupon\">\u003cspan class=\"ps-ticket\">\u003cspan class=\"ps-tape\" aria-hidden=\"true\">P.S.\u003c/span>\u003cimg class=\"ps-coupon\" alt=\"\" draggable=\"false\">\u003c/span>\u003c/summary>\u003c/details>\n          \u003c/div>\n        \u003c/div>\n\n        \u003cdiv class=\"leaf\">\n          \u003cdiv class=\"face front\">\n            \u003cimg src=\"./gilded/cover.webp\" alt=\"Gilded Greeting card cover: a Christmas tree surrounded by gifts, gold ornaments and a wine-red bow\">\n            \u003cdiv class=\"cover-title\" aria-label=\"Merry Christmas\">\n              \u003cspan class=\"t1\">Merry\u003c/span>\n              \u003cspan class=\"t2\">Christmas\u003c/span>\n            \u003c/div>\n          \u003c/div>\n          \u003cdiv class=\"face back\">\n            \u003cimg src=\"./gilded/page-left.webp\" alt=\"Left page of the Gilded Greeting card: close-up of the Christmas tree ornaments\">\n          \u003c/div>\n        \u003c/div>\n\n      \u003c/div>\n    \u003c/div>\n  \u003c/main>\n\n  \u003cdiv class=\"snowman-scene\">\n    \u003cdiv class=\"snowman-icon\">\n      \u003cimg class=\"snowman\" src=\"./gilded/snowman.webp\" alt=\"Little Christmas snowman\">\n      \u003cbutton class=\"photo-hotspot h1\" type=\"button\" aria-label=\"View a Christmas memory\">\u003c/button>\n      \u003cbutton class=\"photo-hotspot h2\" type=\"button\" aria-label=\"View a Christmas memory\">\u003c/button>\n      \u003cbutton class=\"photo-hotspot h3\" type=\"button\" aria-label=\"View a Christmas memory\">\u003c/button>\n    \u003c/div>\n    \u003cp class=\"memory-hint\">See our memories…\u003c/p>\n  \u003c/div>\n\n  \u003cdiv class=\"controls\">\n    \u003cbutton class=\"switch\" id=\"openSwitch\" type=\"button\" role=\"switch\" aria-checked=\"false\" aria-label=\"Open the Christmas card\">\n      \u003cspan class=\"switch-thumb\" aria-hidden=\"true\">\u003c/span>\n      \u003cspan class=\"switch-label switch-closed\">Closed\u003c/span>\n      \u003cspan class=\"switch-label switch-open\">Open\u003c/span>\n    \u003c/button>\n  \u003c/div>\n\n  \u003cdiv class=\"album-overlay\" id=\"albumOverlay\" aria-hidden=\"true\">\n    \u003cbutton class=\"album-close\" id=\"albumClose\" type=\"button\" aria-label=\"Close the album\">×\u003c/button>\n    \u003cdiv class=\"album-stage\" role=\"dialog\" aria-modal=\"true\" aria-label=\"Christmas memories album\">\n      \u003cp class=\"album-heading\">Our Memories\u003c/p>\n      \u003cp class=\"album-people\" aria-label=\"From and to\">\n        \u003cspan class=\"album-pair\">\n          \u003cspan class=\"album-role\">From\u003c/span>\n          \u003cspan class=\"album-name\" data-gift-sender data-initial=\"DearC\">DearC\u003c/span>\n        \u003c/span>\n        \u003cspan class=\"album-sep\" aria-hidden=\"true\">·\u003c/span>\n        \u003cspan class=\"album-pair\">\n          \u003cspan class=\"album-role\">To\u003c/span>\n          \u003cspan class=\"album-name\" data-gift-recipient data-initial=\"friend\">friend\u003c/span>\n        \u003c/span>\n      \u003c/p>\n      \u003cdiv class=\"memory-board\" id=\"memoryBoard\">\n        \u003cdiv class=\"memory-composite\" id=\"memoryComposite\" aria-hidden=\"true\">\n          \u003cimg data-photo=\"0\" src=\"./gilded/photo-1.webp\" alt=\"\">\n          \u003cimg data-photo=\"1\" src=\"./gilded/photo-2.webp\" alt=\"\">\n          \u003cimg data-photo=\"2\" src=\"./gilded/photo-3.webp\" alt=\"\">\n        \u003c/div>\n        \u003carticle class=\"memory-card c1\" aria-label=\"Hot cocoa by the glow of the Christmas tree\">\n          \u003cdiv class=\"memory-card-photo\">\n            \u003cimg data-photo=\"0\" src=\"./gilded/photo-1.webp\" alt=\"Hot cocoa by the glow of the Christmas tree\">\n          \u003c/div>\n        \u003c/article>\n        \u003carticle class=\"memory-card c2\" aria-label=\"Emerald and wine-red gift boxes, pearls and golden bells\">\n          \u003cdiv class=\"memory-card-photo\">\n            \u003cimg data-photo=\"1\" src=\"./gilded/photo-2.webp\" alt=\"Emerald and wine-red gift boxes, pearls and golden bells\">\n          \u003c/div>\n        \u003c/article>\n        \u003carticle class=\"memory-card c3\" aria-label=\"Christmas stockings by the fireplace in warm light\">\n          \u003cdiv class=\"memory-card-photo\">\n            \u003cimg data-photo=\"2\" src=\"./gilded/photo-3.webp\" alt=\"Christmas stockings by the fireplace in warm light\">\n          \u003c/div>\n        \u003c/article>\n      \u003c/div>\n    \u003c/div>\n  \u003c/div>";
+ const font=document.createElement('link');font.rel='stylesheet';font.href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&display=swap";document.head.append(font);
+ 
+  /* ===== 鎏金圣诞书 · 声音：合成八音盒 BGM + 与动效同步的唯美音效 ===== */
+  window.CardAudio = (() => {
+    let ac = null, master = null, musicBus = null, sfxBus = null;
+    let unlocked = false, muted = false, musicAllowed = true, sfxAllowed = true;
+    let timer = null, nextT = 0, step = 0, ducked = false, noiseBuf = null;
+    const MUSIC_LEVEL = .72;
+    const STEP = .43, STEPS = 64;
+    const ARP = { 0:[65,69,72,77], 1:[62,65,69,74], 2:[58,62,65,70], 3:[60,64,67,72], 4:[65,69,72,77], 5:[62,65,69,74], 6:[55,58,62,67], 7:[60,64,67,72] };
+    const BASS = [53,50,46,48,53,50,55,48];
+    const MEL = [
+      77,0,81,0,84,0,81,0,  79,0,77,0,76,0,77,0,
+      74,0,77,0,82,0,81,0,  79,0,76,0,72,0,0,0,
+      77,0,81,0,84,0,86,0,  84,0,81,0,77,0,79,0,
+      79,0,82,0,86,0,84,0,  84,0,79,0,76,0,72,0
+    ];
+    const SPARK = [84,86,84,89,84,86,84,84];
+    const hz = n => 440 * Math.pow(2, (n - 69) / 12);
+
+    function ensure() {
+      if (ac) return ac;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ac = new AC();
+      master = ac.createGain(); master.gain.value = muted ? 0 : .86; master.connect(ac.destination);
+      musicBus = ac.createGain(); musicBus.gain.value = 0; musicBus.connect(master);
+      sfxBus = ac.createGain(); sfxBus.gain.value = sfxAllowed ? .92 : 0; sfxBus.connect(master);
+      return ac;
+    }
+    function bell(bus, note, t, gain, len, glass, type) {
+      if (!bus) return;
+      const f = hz(note);
+      const parts = glass ? [[1,1],[2.01,.16],[4.02,.04]] : [[1,1],[2.004,.24],[3.01,.08]];
+      for (const [r, a] of parts) {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = type || 'sine'; o.frequency.value = f * r;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(gain * a, t + .014);
+        g.gain.exponentialRampToValueAtTime(.0001, t + len / r);
+        o.connect(g); g.connect(bus); o.start(t); o.stop(t + len / r + .06);
+      }
+    }
+    function pad(t, note, dur, gain) {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = hz(note);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(gain, t + .35);
+      g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g); g.connect(musicBus); o.start(t); o.stop(t + dur + .05);
+    }
+    function sfxNoise(dur, o) {
+      if (!ac || muted || !sfxAllowed) return;
+      o = o || {};
+      if (!noiseBuf) {
+        noiseBuf = ac.createBuffer(1, Math.floor(ac.sampleRate * 1.6), ac.sampleRate);
+        const d = noiseBuf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      const t = ac.currentTime + (o.delay || 0);
+      const src = ac.createBufferSource(); src.buffer = noiseBuf;
+      const filt = ac.createBiquadFilter(); filt.type = o.type || 'bandpass'; filt.Q.value = o.q || .8;
+      const g = ac.createGain();
+      filt.frequency.setValueAtTime(o.f0 || 800, t);
+      if (o.f1) filt.frequency.exponentialRampToValueAtTime(Math.max(60, o.f1), t + dur);
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.linearRampToValueAtTime(o.gain || .045, t + (o.attack || .03));
+      g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      src.connect(filt); filt.connect(g); g.connect(sfxBus);
+      src.start(t, Math.random() * .4, dur + .03);
+    }
+    function sfxChime(note, o) {
+      if (!ac || muted || !sfxAllowed) return;
+      o = o || {};
+      bell(sfxBus, note, ac.currentTime + (o.delay || 0), o.gain || .05, o.len || 2, o.glass !== false);
+    }
+    function pump() {
+      if (!ac || !timer) return;
+      if (nextT < ac.currentTime) nextT = ac.currentTime + .04;
+      let guard = 0;
+      while (nextT < ac.currentTime + .2 && guard++ < 8) {
+        const i = step, t = nextT;
+        const bar = i >> 3, pos = i & 7, ch = ARP[bar];
+        if (pos === 0) pad(t, BASS[bar], 3.4, .05);
+        if (pos === 4) pad(t, BASS[bar] + 7, 2.6, .018);
+        const arpNote = ch[[0,1,2,3,2,1,2,3][pos]] + 12;
+        bell(musicBus, arpNote, t, .021, 1.5, false);
+        if (MEL[i]) bell(musicBus, MEL[i], t, .062, 2.1, false);
+        if (pos === 0) bell(musicBus, SPARK[bar], t + .015, .012, 2.4, true);
+        step = (step + 1) % STEPS;
+        nextT += STEP;
+      }
+    }
+    function fadeMusic(level, dur) {
+      if (!musicBus || !ac) return;
+      const now = ac.currentTime;
+      musicBus.gain.cancelScheduledValues(now);
+      musicBus.gain.setValueAtTime(musicBus.gain.value, now);
+      musicBus.gain.linearRampToValueAtTime(level, now + (dur || 1.4));
+    }
+    function startMusic() {
+      if (!ac || timer || !musicAllowed || muted || document.hidden) return;
+      nextT = ac.currentTime + .08; step = 0;
+      fadeMusic(ducked ? MUSIC_LEVEL * .34 : MUSIC_LEVEL, 1.8);
+      timer = setInterval(pump, 60);
+      pump();
+    }
+    function stopMusic() {
+      if (timer) { clearInterval(timer); timer = null; }
+      fadeMusic(0, .35);
+    }
+    function unlock() {
+      if (unlocked) return;
+      const ctx = ensure(); if (!ctx) return;
+      unlocked = true;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      if (musicAllowed && !muted) startMusic();
+    }
+    const api = {
+      unlock,
+      configure(cfg) {
+        if (!cfg) return;
+        musicAllowed = !(cfg.music === false || cfg.music === '' || cfg.music === 'none');
+        sfxAllowed = cfg.sound !== false;
+        if (sfxBus && ac) sfxBus.gain.value = (sfxAllowed && !muted) ? .92 : 0;
+        if (!musicAllowed) stopMusic();
+        else if (unlocked && !muted) startMusic();
+      },
+      duck(on) {
+        ducked = !!on;
+        if (timer) fadeMusic(ducked ? MUSIC_LEVEL * .34 : MUSIC_LEVEL, .25);
+      },
+      toggle() {
+        muted = !muted;
+        const ctx = ensure();
+        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+        if (master && ac) master.gain.setTargetAtTime(muted ? 0 : .86, ac.currentTime, .04);
+        if (muted) stopMusic(); else if (unlocked && musicAllowed) startMusic();
+        const b = document.getElementById('soundToggle');
+        if (b) {
+          b.setAttribute('aria-pressed', String(!muted));
+          const label = muted ? 'Turn on music and sound' : 'Turn off music and sound';
+          b.setAttribute('aria-label', label); b.title = label;
+        }
+      },
+      ignite() {
+        sfxChime(77, { gain: .06 }); sfxChime(81, { delay: .09, gain: .055 });
+        sfxChime(84, { delay: .19, gain: .052 }); sfxChime(89, { delay: .3, gain: .048 });
+        sfxNoise(1.1, { f0: 2400, f1: 7200, q: .9, gain: .04, attack: .2 });
+      },
+      snowfall() {
+        sfxNoise(1.8, { f0: 1500, f1: 520, q: .55, gain: .06, attack: .28 });
+        sfxChime(84, { delay: .05, gain: .026, len: 2.6 });
+      },
+      gateOpen() {
+        sfxNoise(.62, { f0: 480, f1: 2300, q: .75, gain: .048, attack: .09 });
+        sfxChime(77, { delay: .06, gain: .032 }); sfxChime(84, { delay: .18, gain: .03 });
+      },
+      openCard(open) {
+        if (open) {
+          sfxNoise(.22, { f0: 1500, f1: 3200, q: .8, gain: .042, attack: .02 });
+          sfxChime(81, { gain: .05 }); sfxChime(84, { delay: .1, gain: .045 });
+        } else {
+          sfxNoise(.25, { f0: 2300, f1: 700, q: .8, gain: .036, attack: .03 });
+          sfxChime(79, { gain: .036 }); sfxChime(74, { delay: .09, gain: .03 });
+        }
+      },
+      albumOpen() {
+        sfxNoise(.55, { f0: 520, f1: 2500, q: .7, gain: .045, attack: .07 });
+        sfxChime(84, { gain: .04 }); sfxChime(88, { delay: .14, gain: .028 });
+      },
+      albumArrived() {
+        sfxChime(91, { gain: .03, len: 1.6 });
+        sfxNoise(.24, { f0: 1900, f1: 2900, q: .8, gain: .022, attack: .04 });
+      },
+      albumClose() {
+        sfxNoise(.4, { f0: 2200, f1: 520, q: .7, gain: .036, attack: .05 });
+        sfxChime(79, { gain: .026 });
+      }
+    };
+    window.addEventListener('pointerdown', (e) => {
+      if (e.target && e.target.closest && e.target.closest('#soundToggle')) return;
+      unlock();
+    }, true);
+    window.addEventListener('keydown', (e) => {
+      if (e.target && e.target.closest && e.target.closest('#soundToggle')) return;
+      unlock();
+    }, true);
+    document.addEventListener('visibilitychange', () => {
+      if (!ac) return;
+      if (document.hidden) ac.suspend().catch(() => {});
+      else if (unlocked) { ac.resume().catch(() => {}); nextT = ac.currentTime + .05; }
+    });
+    return api;
+  })();
+
+
+  const soundBtn = document.getElementById('soundToggle');
+  if (soundBtn) soundBtn.addEventListener('click', () => window.CardAudio.toggle());
+
+  const body = document.body;
+  const book = document.getElementById('book');
+  const switcher = document.getElementById('openSwitch');
+  const switchThumb = switcher.querySelector('.switch-thumb');
+  function setOpen(open) {
+    const wasOpen = body.classList.contains('is-open');
+    body.classList.toggle('is-open', open);
+    if (wasOpen !== open) { window.CardAudio && CardAudio.openCard(open); }
+    book.setAttribute('aria-pressed', String(open));
+    book.setAttribute('aria-label', open ? 'Close the Christmas card' : 'Open the Christmas card');
+    switcher.setAttribute('aria-checked', String(open));
+    switcher.setAttribute('aria-label', open ? 'Close the Christmas card' : 'Open the Christmas card');
+    switcher.classList.remove('dragging');
+    switchThumb.style.transform = '';
+  }
+
+  book.addEventListener('click', (e) => {
+    if (e.target.closest('button, input, a, label, textarea')) return;
+    setOpen(!body.classList.contains('is-open'));
+  });
+  book.addEventListener('keydown', (e) => {
+    if (e.target.closest('button, input, a, label, textarea')) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      setOpen(!body.classList.contains('is-open'));
+    }
+  });
+
+  /* 开合滑动开关：可点击也可拖动滑块 */
+  let switchDrag = null;
+  function switchTravel() {
+    return Math.max(0, switcher.clientWidth - switchThumb.offsetWidth - 10);
+  }
+  switcher.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const isOpen = switcher.getAttribute('aria-checked') === 'true';
+    switchDrag = {
+      startX: e.clientX,
+      startOffset: isOpen ? switchTravel() : 0,
+      offset: 0,
+      moved: false,
+      pointerId: e.pointerId
+    };
+    if (switcher.setPointerCapture) {
+      try { switcher.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    switcher.focus({ preventScroll: true });
+    e.preventDefault();
+  });
+  switcher.addEventListener('pointermove', (e) => {
+    if (!switchDrag) return;
+    const dx = e.clientX - switchDrag.startX;
+    if (Math.abs(dx) > 3) switchDrag.moved = true;
+    switchDrag.offset = Math.max(0, Math.min(switchTravel(), switchDrag.startOffset + dx));
+    switcher.classList.add('dragging');
+    switchThumb.style.transform = `translateX(${switchDrag.offset}px)`;
+  });
+  function finishSwitchDrag() {
+    if (!switchDrag) return;
+    const wasOpen = switcher.getAttribute('aria-checked') === 'true';
+    const nextOpen = switchDrag.moved ? switchDrag.offset > switchTravel() / 2 : !wasOpen;
+    const pointerId = switchDrag.pointerId;
+    switchDrag = null;
+    if (switcher.releasePointerCapture) {
+      try { switcher.releasePointerCapture(pointerId); } catch (_) {}
+    }
+    setOpen(nextOpen);
+  }
+  switcher.addEventListener('pointerup', finishSwitchDrag);
+  switcher.addEventListener('pointercancel', () => {
+    if (!switchDrag) return;
+    switchDrag = null;
+    switcher.classList.remove('dragging');
+    switchThumb.style.transform = '';
+  });
+  switcher.addEventListener('click', (e) => {
+    // 键盘 Enter/Space 触发（指针点击已由 pointerup 处理）
+    if (e.detail === 0) setOpen(switcher.getAttribute('aria-checked') !== 'true');
+  });
+
+  const overlay = document.getElementById('albumOverlay');
+  const memoryComposite = document.getElementById('memoryComposite');
+  const entryHotspots = Array.from(document.querySelectorAll('.photo-hotspot'));
+  let albumStart = null;
+  let albumTarget = null;
+  let spreadTimer = null;
+  let albumAnim = null;
+
+  function flightTransform(rect) {
+    const scale = Math.min(rect.width / albumTarget.width, rect.height / albumTarget.height);
+    const startCenterX = rect.left + rect.width / 2;
+    const startCenterY = rect.top + rect.height / 2;
+    const targetCenterX = albumTarget.left + albumTarget.width / 2;
+    const targetCenterY = albumTarget.top + albumTarget.height / 2;
+    return `translate(${startCenterX - targetCenterX}px, ${startCenterY - targetCenterY}px) scale(${scale})`;
+  }
+
+  function openAlbum(button) {
+    window.CardAudio && CardAudio.albumOpen();
+    albumStart = button.getBoundingClientRect();
+    albumTarget = memoryComposite.getBoundingClientRect();
+
+    body.classList.add('album-open');
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    memoryComposite.style.transform = flightTransform(albumStart);
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (albumAnim) albumAnim.cancel();
+        albumAnim = memoryComposite.animate([
+          { transform: flightTransform(albumStart), offset: 0 },
+          { transform: 'translate(-14px, -28px) scale(.97)', offset: .45 },
+          { transform: 'translate(0px, 0px) scale(1)', offset: 1 }
+        ], { duration: 720, easing: 'cubic-bezier(.22,.72,.25,1)' });
+      });
+    });
+    spreadTimer = setTimeout(() => {
+      window.CardAudio && CardAudio.albumArrived();
+      overlay.classList.add('spread', 'arrived');
+    }, 560);
+  }
+
+  function closeAlbum() {
+    if (!overlay.classList.contains('open')) return;
+    window.CardAudio && CardAudio.albumClose();
+    clearTimeout(spreadTimer);
+    overlay.classList.remove('spread', 'arrived');
+    if (albumAnim) albumAnim.cancel();
+
+    const finishClose = () => {
+      overlay.classList.remove('open', 'arrived', 'spread');
+      overlay.setAttribute('aria-hidden', 'true');
+      body.classList.remove('album-open');
+      memoryComposite.style.transform = '';
+      albumStart = null;
+      albumTarget = null;
+    };
+
+    if (albumStart && albumTarget) {
+      const backAnim = memoryComposite.animate([
+        { transform: getComputedStyle(memoryComposite).transform },
+        { transform: flightTransform(albumStart) }
+      ], { duration: 360, easing: 'ease-in' });
+      backAnim.onfinish = finishClose;
+    } else {
+      setTimeout(finishClose, 200);
+    }
+  }
+
+  entryHotspots.forEach((hotspot) => hotspot.addEventListener('click', () => openAlbum(hotspot)));
+  document.getElementById('albumClose').addEventListener('click', closeAlbum);
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) closeAlbum();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeAlbum();
+  });
+
+  // 支持 #open 直接预览打开态
+  if (location.hash === '#open') setOpen(true);
+
+  /* ===== 雪花与金色星光 ===== */
+  const layer = document.getElementById('particles');
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < 26; i++) {
+    const isGold = i % 4 === 0;
+    const p = document.createElement('span');
+    p.className = 'flake' + (isGold ? ' gold' : '');
+    const size = isGold ? 5 + Math.random() * 5 : 3 + Math.random() * 7;
+    p.style.width = size + 'px';
+    p.style.height = size + 'px';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.background = isGold ? '#c9a24a' : 'rgba(255,255,255,.9)';
+    p.style.setProperty('--o', (0.35 + Math.random() * 0.5).toFixed(2));
+    p.style.animationDuration = (7 + Math.random() * 9) + 's';
+    p.style.animationDelay = (-Math.random() * 16) + 's';
+    frag.appendChild(p);
+  }
+  layer.appendChild(frag);
+
+
+  /* Gilded Greeting: letter fitting + tree-lighting gate */
+  function fitGildedLetter() {
+    const message = document.querySelector('.message');
+    const page = document.querySelector('.page-right');
+    if (!message || !page) return;
+    let scale = 1;
+    message.style.setProperty('--msg-scale', '1');
+    while (
+      message.offsetTop + message.offsetHeight > page.clientHeight * 0.92 &&
+      scale > 0.5
+    ) {
+      scale = Math.round((scale - 0.05) * 100) / 100;
+      message.style.setProperty('--msg-scale', String(scale));
+    }
+  }
+  (() => {
+    const params = new URLSearchParams(location.search);
+    const gate = document.getElementById('gate');
+    const gateStar = document.getElementById('gateStar');
+    const gateSnow = document.getElementById('gateSnow');
+    let gateBusy = false;
+    let gateSnowTimer = null;
+    let gateLightTimer = null;
+    let gateHideTimer = null;
+
+    function spawnGateSnow() {
+      if (!gateSnow) return;
+      gateSnow.innerHTML = '';
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < 128; i++) {
+        const flake = document.createElement('span');
+        const gold = i % 4 === 0;
+        const size = gold ? 6 + Math.random() * 6 : 5 + Math.random() * 8;
+        flake.className = 'gate-flake' + (gold ? ' gold' : '');
+        flake.style.left = (Math.random() * 100).toFixed(2) + 'vw';
+        flake.style.width = size.toFixed(1) + 'px';
+        flake.style.height = size.toFixed(1) + 'px';
+        flake.style.setProperty('--d', (1.15 + Math.random() * .75).toFixed(2) + 's');
+        flake.style.setProperty('--delay', (Math.random() * .35).toFixed(2) + 's');
+        flake.style.setProperty('--drift', (Math.random() * 170 - 85).toFixed(0) + 'px');
+        flake.style.setProperty('--spin', (180 + Math.random() * 420).toFixed(0) + 'deg');
+        flake.style.setProperty('--o', (.7 + Math.random() * .3).toFixed(2));
+        frag.appendChild(flake);
+      }
+      gateSnow.appendChild(frag);
+    }
+
+    function openGate() {
+      if (document.body.classList.contains('gate-opened')) return;
+      window.CardAudio && CardAudio.gateOpen();
+      document.body.classList.add('gate-opened');
+      if (!gate) return;
+      if (document.activeElement && gate.contains(document.activeElement)) document.activeElement.blur();
+      gate.classList.add('is-leaving');
+      gate.setAttribute('aria-hidden', 'true');
+      clearTimeout(gateHideTimer);
+      gateHideTimer = setTimeout(() => (gate.hidden = true), 1100);
+    }
+
+    function enterGate() {
+      if (gateBusy || document.body.classList.contains('gate-opened')) return;
+      gateBusy = true;
+      window.CardAudio && CardAudio.ignite();
+      clearTimeout(gateLightTimer);
+      clearTimeout(gateSnowTimer);
+      if (gate) {
+        const glints = gate.querySelectorAll('.gate-glint');
+        glints.forEach((el, index) => el.style.setProperty('--i', index));
+        gate.classList.remove('is-hinting');
+        gate.classList.add('is-lighting');
+      }
+      gateLightTimer = setTimeout(() => {
+        if (!gate) return;
+        window.CardAudio && CardAudio.snowfall();
+        gate.classList.add('is-snowing');
+        spawnGateSnow();
+        gateSnowTimer = setTimeout(openGate, 1650);
+      }, 620);
+    }
+
+    function resetGate() {
+      gateBusy = false;
+      clearTimeout(gateLightTimer);
+      clearTimeout(gateSnowTimer);
+      clearTimeout(gateHideTimer);
+      document.body.classList.remove('gate-opened');
+      if (!gate) return;
+      gate.hidden = false;
+      gate.classList.remove('is-leaving', 'is-snowing', 'is-hinting', 'is-lighting');
+      gate.removeAttribute('aria-hidden');
+      gate.style.setProperty('--px', '0px');
+      gate.style.setProperty('--py', '0px');
+      if (gateSnow) gateSnow.innerHTML = '';
+    }
+    if (gate) {
+      if (gateStar) gateStar.addEventListener('click', enterGate);
+      gate.addEventListener('click', (event) => {
+        if (event.target.closest('#gateStar')) return;
+        gate.classList.remove('is-hinting');
+        void gate.offsetWidth;
+        gate.classList.add('is-hinting');
+      });
+      let parallaxRaf = null;
+      let pointerX = 0;
+      let pointerY = 0;
+      const applyParallax = () => {
+        if (!gate || gate.hidden) return;
+        const max = window.innerWidth < 560 ? 2.5 : 5;
+        const px = Math.max(-1, Math.min(1, pointerX)) * max;
+        const py = Math.max(-1, Math.min(1, pointerY)) * max;
+        gate.style.setProperty('--px', px.toFixed(2) + 'px');
+        gate.style.setProperty('--py', py.toFixed(2) + 'px');
+      };
+      gate.addEventListener('pointermove', (event) => {
+        pointerX = (event.clientX / window.innerWidth - .5) * 2;
+        pointerY = (event.clientY / window.innerHeight - .5) * 2;
+        if (!parallaxRaf) parallaxRaf = requestAnimationFrame(() => { parallaxRaf = null; applyParallax(); });
+      });
+      gate.addEventListener('pointerleave', () => {
+        pointerX = 0; pointerY = 0; applyParallax();
+      });
+    }
+  })();
+  window.addEventListener('resize', fitGildedLetter);
+
+ function gildedLetter(to,lines,signature,title,coupon){
+  const zh=/[一-鿿]/;
+  const recipient=document.querySelector('.msg-to [data-gift=recipient]');
+  const body=document.querySelector('.msg-body');
+  const ending=document.querySelector('.msg-sign');
+  const sign=document.querySelector('.msg-from');
+  const name=to||'friend';
+  if(recipient){recipient.textContent=name;recipient.dir='auto';}
+  if(body){
+    body.textContent=lines.join('\n');body.dir='auto';
+    if(lines.some(line=>zh.test(line)))body.lang='zh-CN';else body.removeAttribute('lang');
+  }
+  if(ending){
+    ending.textContent=title||'Merry Christmas';ending.dir='auto';
+    if(zh.test(ending.textContent))ending.lang='zh-CN';else ending.removeAttribute('lang');
+  }
+  if(sign){
+    sign.textContent=signature?'— '+signature:'— DearC';sign.hidden=false;sign.dir='auto';
+    if(zh.test(signature||''))sign.lang='zh-CN';else sign.removeAttribute('lang');
+  }
+  document.querySelectorAll('[data-gift-recipient]').forEach(el=>{el.textContent=name;el.dir='auto';});
+  document.querySelectorAll('[data-gift-sender]').forEach(el=>{el.textContent=signature||'DearC';el.dir='auto';});
+  document.querySelectorAll('.album-name').forEach(el=>el.classList.toggle('is-cjk',zh.test(el.textContent||'')));
+  if(window.CardAudio)CardAudio.configure({music:true,sound:true});
+  const thumb=document.querySelector('.postscript .ps-coupon'),anchor=document.querySelector('.postscript summary');
+  const card=Array.isArray(coupon)?coupon:coupon?[0,'DearC','20% OFF','SNOW20','']:null;
+  if(card){
+    if(thumb){thumb.src=DearlyVoucher.image(card);thumb.alt=card[1]+' · '+card[2]+' · '+card[3];}
+    if(anchor)anchor.setAttribute('aria-label','P.S. '+card[2]+' — '+card[3]+'. Open coupon');
+  }
+  DearlyVoucher.attach(coupon);
+  fitGildedLetter();
+  if(document.fonts?.ready)document.fonts.ready.then(fitGildedLetter);
+}
+ DearlyFormat.read(location.hash).then(([to,lines,signature,title,coupon])=>gildedLetter(to,lines,signature,title,coupon))
+  .catch(()=>gildedLetter('',['Please open the full link from your message, including the part after the #.','请复制原消息中的完整链接，保留 # 和后面的内容，再重新打开。'],'DearC','Merry Christmas',false));
  window.addEventListener('hashchange',()=>location.reload());
 }else{
  
