@@ -1105,7 +1105,7 @@ $('.copy').textContent=ok?'Code copied ✓':'Select code to copy';setTimeout(()=
 function addressLetter(letter){
   $('#greeting').textContent=letter.title;
   $('.signature').textContent=letter.signature;
-  $('.message').replaceChildren(...letter.body.map(line=>{const p=document.createElement('p');p.textContent=line;return p}));
+  $('.message').replaceChildren(...letter.body.map(line=>{const p=document.createElement('p');p.textContent=line;if(/[一-鿿]/.test(line))p.lang='zh-CN';return p}));
 }
 $('.postscript').addEventListener('toggle',()=>{if($('.postscript').open)requestAnimationFrame(()=>dialog.scrollTo({top:dialog.scrollHeight,behavior:reduced?'instant':'smooth'}))});
 
