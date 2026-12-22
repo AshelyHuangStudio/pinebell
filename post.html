@@ -1,19 +1,21 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preload" as="image" href="./alps.jpg" fetchpriority="high">
-<link rel="preload" as="image" href="./table.jpg">
-<title>Dearly • A Christmas letter from the Alps</title>
+<title>Dearly • A Christmas letter</title>
 <link rel="icon" href="./pinebell.svg" type="image/svg+xml">
-<meta name="description" content="Turn the page, watch the little red train cross the Alps, and break the wax seal to read your Christmas letter.">
+<meta name="description" content="Open your Christmas card and read a letter written just for you.">
 <meta name="theme-color" content="#fff9ec">
 <meta property="og:type" content="website">
-<meta property="og:title" content="A Christmas Letter from the Alps | Dearly">
-<meta property="og:description" content="Turn the page, watch the little red train cross the Alps, and break the wax seal to read your Christmas letter.">
+<meta property="og:title" content="A Christmas Letter | Dearly">
+<meta property="og:description" content="Open your Christmas card and read a letter written just for you.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<meta property="og:image" content="https://ashelyhuangstudio.github.io/pinebell/alps.jpg">
-<meta property="og:image:alt" content="A red train crosses a snowy Alpine valley.">
-<style>
+<script>
+if(!location.hash.startsWith('#S1')){
+  for(const src of ['./alps.jpg','./table.jpg']){
+    const asset=document.createElement('link');asset.rel='preload';asset.as='image';asset.href=src;document.head.append(asset)
+  }
+}
+</script><style>
 *{box-sizing:border-box}
 :root{--green:#194740;--orange:#b64526;--ivory:#fff9ec;--grain:url("./paper.png")}
 body{margin:0;background:var(--grain),radial-gradient(ellipse at 53% 45%,#fffdf4,#eee4d4);color:var(--green);font-family:Georgia,'Times New Roman',serif}
@@ -274,6 +276,110 @@ dialog::backdrop{background:#23352e65;-webkit-backdrop-filter:blur(3px);backdrop
 <button class="copy" aria-live="polite">Copy code</button></details>
 </div></dialog>
 <script>
+const DearlyFormat=(()=>{
+  const site='https://ashelyhuangstudio.github.io/pinebell/post.html', prefix='#D1', limit=1900;
+  const clean=(s,max,required=false)=>{
+    if(typeof s!=='string'||s.length>max||(required&&!s.trim())||/[\x00-\x1f\x7f]/.test(s))throw Error('请检查信件内容和长度。');
+    return s.trim()
+  };
+  function validate(a){
+    if(!Array.isArray(a)||a.length!==5)throw Error('链接里的信件格式不完整。');
+    let [to,body,signature,title,coupon]=a;
+    if(!Array.isArray(body)||body.length>16||!body.length)throw Error('请填写正文，最多 16 段。');
+    return [clean(to,90),body.map(s=>clean(s,1200,true)),clean(signature,96,true),clean(title,54)||'Merry Christmas',!!coupon]
+  }
+  function pack(a){
+    const [to,body,signature,title,coupon]=validate(a);
+    const bytes=new TextEncoder().encode(JSON.stringify([to,body,signature,title==='Merry Christmas'?'':title,coupon?1:0]));
+    if(site.length+prefix.length+Math.ceil((44+bytes.length)*4/3)>limit)throw Error('这封信有点长，请精简几句再生成。');
+    return bytes
+  }
+  function encode(bytes){return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+  function decode(text){
+    if(!/^[\w-]+$/.test(text)||text.length>limit)throw Error('请检查链接。');
+    const bytes=Uint8Array.from(atob(text.replace(/-/g,'+').replace(/_/g,'/')),ch=>ch.charCodeAt(0));
+    if(bytes.length<=44||encode(bytes)!==text)throw Error('请复制完整链接。');
+    return bytes
+  }
+  async function create(a,design='alps'){
+    const bytes=pack(a);
+    const keyBytes=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+    const key=await crypto.subtle.importKey('raw',keyBytes,{name:'AES-GCM'},false,['encrypt']);
+    const sealed=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes));
+    return site+(design==='stars'?'#S1':prefix)+encode(new Uint8Array([...keyBytes,...iv,...sealed]))
+  }
+  async function read(hash){
+    if(!hash.startsWith(prefix)&&!hash.startsWith('#S1'))throw Error('需要完整的 Dearly 专属链接。');
+    const packet=decode(hash.slice(prefix.length).split(/[?&]/)[0]);
+    const key=await crypto.subtle.importKey('raw',packet.slice(0,16),{name:'AES-GCM'},false,['decrypt']);
+    const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:packet.slice(16,28)},key,packet.slice(28));
+    return validate(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw)))
+  }
+  return {site,create,read,validate}
+})();
+
+if(location.hash.startsWith('#S1')){
+ document.querySelector('style').textContent=".night-art{width:100%;height:100%;position:relative;display:block;background:#142642;overflow:hidden}\n.night-art svg{display:block;width:100%;height:100%;stroke:none;fill:none}\n.night-art:after{content:'';position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,#fef1c417 47%,transparent 65%);pointer-events:none;mix-blend-mode:screen}\n.gleam{transform-origin:0 0;animation:shine 3.6s ease-in-out infinite}\n@keyframes shine{0%,100%{opacity:.4;transform:scale(.58)}50%{opacity:1;transform:scale(1.12)}}\n@media(prefers-reduced-motion:reduce){.gleam{animation:none}}\n*{box-sizing:border-box}\n[hidden]{display:none!important}\nbody{margin:0;background:#101e38;color:#f4dcb3;font-family:Georgia,serif}\nbutton{cursor:pointer;background:none;padding:0;border:0;color:inherit;font:inherit;touch-action:manipulation}\n.sky{min-height:100vh;min-height:100svh;background:radial-gradient(ellipse 80% 75% at 40% 20%,#425b83 0%,transparent 96%),linear-gradient(155deg,#243958,#09162c);display:flex;align-items:center;justify-content:center;gap:clamp(16px,4svh,32px);flex-direction:column;padding:22px 0 26px;perspective:1500px;overflow:hidden;position:relative}\n.sky:before{content:\"\";position:absolute;inset:0;background-image:radial-gradient(1px 1px at 12% 35%,#ffe9bd 70%,transparent),radial-gradient(1px 1px at 83% 71%,#e1eeff 70%,transparent),radial-gradient(1.4px 1.4px at 63% 18%,#f1e3b9 75%,transparent);background-size:129px 149px,177px 247px,289px 337px;opacity:.68;pointer-events:none}\n.wordmark{font:italic bold clamp(23px,4svh,32px) Georgia,serif;z-index:1}\n.fold{display:block;width:min(78vw,46svh,408px);aspect-ratio:450/662;box-shadow:1px 1px #d4a968,1px 3px #755931,5px 22px 50px #03081782;transform:rotate(-3deg);transform-origin:left center;transition:transform .46s ease-in,opacity .46s}\n.fold:hover{transform:rotate(0)}\n.fold.turn{transform:translateX(15%) rotateY(-90deg);opacity:0;pointer-events:none}\n#hint{font-style:italic;font-size:16px;color:#fff0d7}\narticle{position:relative;width:min(89vw,470px);background:linear-gradient(113deg,#fff4d9,#fffaf0 60%,#faebcd);box-shadow:2px 16px 56px #030b1f80;color:#21324e;padding:36px 9% 17px;padding-inline:min(8vw,43px);outline:1px solid #cca367;outline-offset:-10px;overflow-wrap:anywhere;animation:openPaper .47s ease-out;transform-origin:center}\n.constellation{text-align:center;color:#a27940;font:25px/1.2 Georgia,serif;letter-spacing:1px}\nh1{font:italic clamp(26px,7.1vw,37px)/1.2 Georgia,serif;text-align:center;margin:18px 0 24px}\n.message,.signature{font:italic clamp(16px,4.4vw,19px)/1.53 Georgia,serif}\n.message p{margin:0 0 .78em}\n.message p[lang=zh-CN]{font-family:'Songti SC',serif;font-style:normal}\n.signature{text-align:right;margin:22px 0}\n.postscript{border-top:1px dashed #b59a69;text-align:center}\nsummary{cursor:pointer;list-style:none;padding:14px 0;font:italic 16px Georgia,serif}\nsummary::-webkit-details-marker{display:none}\nsummary:after{content:' +'}\ndetails[open] summary:after{content:' −'}\n.coupon{background:#1d3051;color:#f6deaf;padding:18px;display:grid;gap:8px;text-align:center;outline:1px solid #dfb873;outline-offset:-6px;letter-spacing:1px}\n.coupon b{font-size:23px}\n#return,#couponCopy{display:block;margin:0 auto;font:14px/1.4 system-ui;padding:13px 16px;min-height:44px}\n#couponCopy{text-decoration:underline}\n#return{color:#46546a}\nbutton:focus-visible,summary:focus-visible{outline:2px solid #c89548;outline-offset:3px}\n@keyframes openPaper{from{opacity:0;transform:rotateY(58deg) scale(.85)}to{opacity:1;transform:none}}\n@media(prefers-reduced-motion:reduce){.fold,article{transition:none;animation:none}}\n";
+ document.querySelector('meta[name=theme-color]').content='#142744';
+ document.body.innerHTML="\u003cmain class=\"sky\">\n\u003cdiv class=\"wordmark\">Dearly\u003c/div>\n\u003cbutton type=\"button\" id=\"nightCover\" class=\"fold\" aria-label=\"Open Christmas card\" aria-expanded=\"false\">\u003cspan class=\"night-art\">\u003c/span>\u003c/button>\n\u003carticle id=\"letter\" hidden tabindex=\"-1\">\n\u003cdiv class=\"constellation\" aria-hidden=\"true\">✦　☾　✦\u003c/div>\n\u003ch1 id=\"greeting\">\u003c/h1>\n\u003cdiv class=\"message\">\u003c/div>\n\u003cp class=\"signature\">\u003c/p>\n\u003cdetails class=\"postscript\" hidden>\u003csummary>\u003ci>P.S.\u003c/i> A little something for you\u003c/summary>\n\u003cdiv class=\"coupon\">\u003csmall>DEARLY · SAMPLE COUPON\u003c/small>\u003cb>20% OFF\u003c/b>\u003cspan>SNOW20\u003c/span>\u003c/div>\u003cbutton type=\"button\" id=\"couponCopy\">Copy code\u003c/button>\u003c/details>\n\u003cbutton id=\"return\" type=\"button\">Close card\u003c/button>\n\u003c/article>\n\u003cdiv id=\"hint\">Tap the card to open\u003c/div>\n\u003c/main>\n";
+ function nightArt(){
+ let seed=741;const r=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const glint=(x,y,w,i)=>'<g transform="translate('+x+' '+y+')"><path class="gleam" style="animation-delay:-'+(i%13)*.34+'s" fill="#ffeba5" d="M0 -'+w+' Q0 0 '+w*.65+' 0 Q0 0 0 '+w+' Q0 0 -'+w*.65+' 0 Q0 0 0 -'+w+'Z"/></g>';
+ const specks=Array.from({length:165},(_,i)=>{const x=24+402*r(),y=24+614*r();if(y>475&&y<593&&x>46&&x<404)return '';return i%8?'<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(.4+r()*1.25).toFixed(1)+'" fill="#ffeebf" opacity="'+(.34+r()*.6).toFixed(2)+'"/>':glint(~~x,~~y,5+~~(r()*8),i)}).join('');
+ const tree=(x,y,h,c)=>'<g transform="translate('+x+' '+y+') scale('+(h/100).toFixed(2)+')" fill="'+c+'"><path d="M-2 0v-15h-25l12-12h-7l10-12h-8l11-14h-6l9-14h-5L0-100l11 33H6l9 14H9l11 14h-8l10 12h-7l12 12H2V0Z"/><path d="M-19-41l10-12h-5l9-15h-4l9-31 3 16-7 20h5l-9 14h7l-11 9z" fill="#bbcfd5" opacity=".6"/></g>';
+ let forest='';for(let i=0;i<46;i++){let x=68+i*7;forest+=tree(x,330+~~(12*Math.sin(x/36)),25+~~(r()*46),'#204363')}
+ const corners=Array.from({length:4},(_,i)=>'<g transform="translate('+(i%2?450:0)+' '+(i>1?662:0)+') scale('+(i%2?-1:1)+' '+(i>1?-1:1)+')"><path d="M18 69Q49 62 49 18M18 49Q62 49 69 18" fill="none" stroke="#c8a16b"/><circle cx="32" cy="32" r="2" fill="#e0bf85"/></g>').join('');
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 662" aria-hidden="true"><defs><linearGradient id="foil" x2=".8" y2=".75"><stop stop-color="#bf8e51"/><stop offset=".23" stop-color="#fff2bd"/><stop offset=".47" stop-color="#deb176"/><stop offset=".72" stop-color="#fff2b8"/><stop offset="1" stop-color="#c69553"/></linearGradient><radialGradient id="night" cy=".35" r=".84"><stop stop-color="#274563"/><stop offset=".62" stop-color="#142744"/><stop offset="1" stop-color="#091832"/></radialGradient><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#102044"/><stop offset=".48" stop-color="#345b84"/><stop offset=".78" stop-color="#f4ae89"/><stop offset="1" stop-color="#ffc988"/></linearGradient><clipPath id="orb"><circle cx="225" cy="279" r="137"/></clipPath></defs>'+
+ '<path fill="url(#night)" d="M0 0h450v662H0z"/><g fill="none" stroke="url(#foil)"><rect x="13" y="13" width="424" height="636"/><rect x="18" y="18" width="414" height="626" stroke-width=".7"/></g>'+corners+specks+
+ '<g clip-path="url(#orb)"><path fill="url(#dusk)" d="M75 125h300v300H75z"/>'+specks+
+ '<path fill="#ffe6aa" d="M243 172a38 38 0 1 0 45 52 32 32 0 0 1-45-52Z"/>'+
+ '<path fill="#47698a" d="M60 299l79-70 16 17 29-26 72 68 37-40 15 10 16-14 60 42v59H60z"/><path fill="#b1c8d6" d="M98 265l41-36 16 17 29-26 53 50-48-33-2 8-10-6-20 21-21-19zM260 284l33-36 15 10 16-14 33 23-31-12-16 17-15-14Z"/>'+forest+
+ '<path fill="#e5ecdf" d="M70 289q93 43 171 32t153-36v159H70Z"/><path fill="#a6c4d2" d="M63 386q95-62 167-42t166-44v124H63Z"/>'+
+ '<path fill="#fcf4d7" d="M220 329q38 10 15 28t36 18q-52 8-53-8t13-19q9-10-11-19Z"/>'+
+ '<g stroke-linejoin="round"><path fill="#a34931" d="M184 290l28-29 33 31v37h-61Z"/><path fill="#822d24" d="M243 290h37v37l-37 2Z"/><path fill="#572d28" d="M212 261l44 1 31 31h-45Z"/><path d="M179 294l33-33h44l30 31m-74-31 32 32" stroke="#fcf0d3" stroke-width="7" fill="none"/><path d="M253 266v-17h10v26" fill="#944433"/><path d="M206 329v-22h12v22" fill="#5b2e28"/><path fill="#ffe496" d="M206 286h12v11h-12zm-16 19h9v11h-9zm36 0h9v11h-9zm25-2h7v11h-7zm15 0h7v11h-7Z"/></g>'+
+ tree(146,350,116,'#143152')+tree(118,367,102,'#0a203f')+tree(305,357,118,'#122c4a')+tree(330,360,132,'#0b2140')+
+ '<path d="M70 333q96-17 190 43t130 1v76H70Z" fill="#f9efda"/><path d="M70 379q70 23 200-12t127-26v102H70Z" fill="#85a9c1"/>'+tree(164,402,70,'#142c49')+tree(278,422,87,'#142c49')+tree(307,412,107,'#152943')+
+ '<path fill="#0c203a" d="M60 368q100 3 136 18t181-15v77H60Z"/></g>'+
+ '<g fill="none" stroke="url(#foil)"><circle cx="225" cy="279" r="139" stroke-width="3"/><circle cx="225" cy="279" r="145"/><path d="M225 18v105m0-11c-78-67-73 20 0 0 82-69 78 19 0 0-6 25-34 12-47 42m47-42c8 24 34 12 47 42" stroke-width="2.4"/></g><path fill="url(#foil)" d="M206 139v-16h38v16z"/>'+
+ glint(106,198,19,1)+glint(335,368,21,4)+glint(225,451,13,7)+glint(163,197,10,3)+glint(65,434,11,5)+glint(373,114,15,9)+
+ '<g fill="url(#foil)" text-anchor="middle" font-family="Baskerville,Georgia,serif" font-style="italic"><text x="225" y="514" font-size="50">Merry</text><text x="225" y="573" font-size="64">Christmas</text></g><path stroke="#daba80" d="M167 609h43m30 0h43"/>'+glint(225,609,10,7)+'</svg>';
+ return svg
+}
+function nightView(getLetter){
+ const $=s=>document.querySelector(s),cover=$('#nightCover'),paper=$('#letter'),hint=$('#hint');
+ const reduce=matchMedia('(prefers-reduced-motion:reduce)');
+ $('.night-art').innerHTML=nightArt();
+ const result=Promise.resolve().then(getLetter).catch(()=>['',['Please open the complete link from your message.','请复制消息中的完整链接，再重新打开。'],'Dearly','A letter for you',false]);
+ async function openCard(){
+   if(cover.classList.contains('turn'))return;
+   cover.classList.add('turn');
+   const [[to,body,signature,title,coupon]]=await Promise.all([result,new Promise(done=>setTimeout(done,reduce.matches?0:430))]);
+   $('#greeting').textContent=title;
+   $('.signature').textContent=signature;
+   $('.message').replaceChildren(...(to?[to,...body]:body).map(line=>{const p=document.createElement('p');p.textContent=line;p.dir='auto';if(/[一-鿿]/.test(line))p.lang='zh-CN';return p}));
+   $('.postscript').hidden=!coupon;$('.postscript').open=false;
+   cover.hidden=hint.hidden=true;paper.hidden=false;cover.setAttribute('aria-expanded','true');
+   paper.focus({preventScroll:true});window.scrollTo(0,0)
+ }
+ function closeCard(){
+   paper.hidden=true;cover.hidden=hint.hidden=false;cover.classList.remove('turn');cover.setAttribute('aria-expanded','false');cover.focus({preventScroll:true});window.scrollTo(0,0)
+ }
+ cover.onclick=openCard;$('#return').onclick=closeCard;
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){
+   if(!paper.hidden)closeCard();else if(parent!==window)parent.postMessage('dearly-return','*')
+ }});
+ $('#couponCopy').onclick=async()=>{
+   const btn=$('#couponCopy');
+   try{await navigator.clipboard.writeText('SNOW20');btn.textContent='Copied ✓'}
+   catch{const range=document.createRange();range.selectNodeContents($('.coupon span'));const sel=getSelection();sel.removeAllRanges();sel.addRange(range);btn.textContent='Select code to copy'}
+   setTimeout(()=>btn.textContent='Copy code',1800)
+ };
+}
+
+ nightView(()=>DearlyFormat.read(location.hash));
+ window.addEventListener('hashchange',()=>location.reload());
+}else{
+ 
 const details={brand:'Dearly',offer:'20% OFF',code:'SNOW20'};
 // All the motion is drawn in the coordinate system of the printed sheet.
 const TAU=Math.PI*2, {sin,cos,PI}=Math, bound=x=>Math.min(1,Math.max(x,0)),ease=x=>(x=bound(x),x*x*(3-2*x)),mod=(n,m)=>(n%m+m)%m;
@@ -1113,47 +1219,6 @@ function addressLetter(letter){
 }
 $('.postscript').addEventListener('toggle',()=>{if($('.postscript').open)requestAnimationFrame(()=>dialog.scrollTo({top:dialog.scrollHeight,behavior:reduced?'instant':'smooth'}))});
 
-const DearlyFormat=(()=>{
-  const site='https://ashelyhuangstudio.github.io/pinebell/post.html', prefix='#D1', limit=1900;
-  const clean=(s,max,required=false)=>{
-    if(typeof s!=='string'||s.length>max||(required&&!s.trim())||/[\x00-\x1f\x7f]/.test(s))throw Error('请检查信件内容和长度。');
-    return s.trim()
-  };
-  function validate(a){
-    if(!Array.isArray(a)||a.length!==5)throw Error('链接里的信件格式不完整。');
-    let [to,body,signature,title,coupon]=a;
-    if(!Array.isArray(body)||body.length>16||!body.length)throw Error('请填写正文，最多 16 段。');
-    return [clean(to,90),body.map(s=>clean(s,1200,true)),clean(signature,96,true),clean(title,54)||'Merry Christmas',!!coupon]
-  }
-  function pack(a){
-    const [to,body,signature,title,coupon]=validate(a);
-    const bytes=new TextEncoder().encode(JSON.stringify([to,body,signature,title==='Merry Christmas'?'':title,coupon?1:0]));
-    if(site.length+prefix.length+Math.ceil((44+bytes.length)*4/3)>limit)throw Error('这封信有点长，请精简几句再生成。');
-    return bytes
-  }
-  function encode(bytes){return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-  function decode(text){
-    if(!/^[\w-]+$/.test(text)||text.length>limit)throw Error('请检查链接。');
-    const bytes=Uint8Array.from(atob(text.replace(/-/g,'+').replace(/_/g,'/')),ch=>ch.charCodeAt(0));
-    if(bytes.length<=44||encode(bytes)!==text)throw Error('请复制完整链接。');
-    return bytes
-  }
-  async function create(a){
-    const bytes=pack(a);
-    const keyBytes=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
-    const key=await crypto.subtle.importKey('raw',keyBytes,{name:'AES-GCM'},false,['encrypt']);
-    const sealed=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes));
-    return site+prefix+encode(new Uint8Array([...keyBytes,...iv,...sealed]))
-  }
-  async function read(hash){
-    if(!hash.startsWith(prefix))throw Error('需要完整的 Dearly 专属链接。');
-    const packet=decode(hash.slice(prefix.length).split(/[?&]/)[0]);
-    const key=await crypto.subtle.importKey('raw',packet.slice(0,16),{name:'AES-GCM'},false,['decrypt']);
-    const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:packet.slice(16,28)},key,packet.slice(28));
-    return validate(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw)))
-  }
-  return {site,create,read,validate}
-})();
 async function readLetter(){
   $('.postscript').hidden=true;
   const hash=location.hash;
@@ -1172,4 +1237,6 @@ readLetter().catch(()=>{
  addressLetter({title:'A letter for you',body:['Please open the full link from your message, including the part after the #.','请复制原消息中的完整链接，保留 # 和后面的内容，再重新打开。'],signature:'Dearly'})
 });
 window.addEventListener('hashchange',()=>location.reload());
+
+}
 </script></body></html>
