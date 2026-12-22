@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Dearly 鈥� A Christmas letter from the Alps</title>
+<title>Dearly • A Christmas letter from the Alps</title>
 <link rel="icon" href="./pinebell.svg" type="image/svg+xml">
 <meta name="description" content="Turn the page, watch the little red train cross the Alps, and break the wax seal to read your Christmas letter.">
 <meta name="theme-color" content="#fff9ec">
@@ -388,7 +388,7 @@ return b
 }
 
 const $=s=>document.querySelector(s),cv=$('canvas'),bg=new Image(),dialog=$('dialog'),fx={trail:[],bell:0,light:0,wind:0},pause=$('#pause'),music=$('#music');
-$('#brand').textContent=details.brand;document.title=details.brand+' 鈥� A Christmas letter from the Alps';
+$('#brand').textContent=details.brand;document.title=details.brand+' • A Christmas letter from the Alps';
 $('.ticket small').textContent=details.brand.toUpperCase();$('.ticket b').textContent=details.offer;$('.ticket span').textContent=details.code;
 
 $('.postscript').hidden=!details.code;
@@ -980,7 +980,7 @@ document.addEventListener('visibilitychange',()=>{restart();if(ctx)document.hidd
 $('.close').onclick=()=>dialog.close();dialog.onclick=e=>{if(e.target===dialog)dialog.close()};dialog.onclose=putBack;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.open&&!drag&&page>0){if(extraction>0||ticketGoal)putBack();else go(0)}});
 $('.copy').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(details.code);ok=true}catch(e){let sel=getSelection(),r=document.createRange();r.selectNodeContents($('.ticket span'));sel.removeAllRanges();sel.addRange(r);try{ok=document.execCommand('copy')}catch(err){}if(ok)sel.removeAllRanges()}
-$('.copy').textContent=ok?'Code copied 鉁�':'Select code to copy';setTimeout(()=>$('.copy').textContent='Copy code',2600)};
+$('.copy').textContent=ok?'Code copied ✓':'Select code to copy';setTimeout(()=>$('.copy').textContent='Copy code',2600)};
 
 function addressLetter(letter){
   $('#greeting').textContent=letter.title;
