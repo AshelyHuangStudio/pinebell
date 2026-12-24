@@ -372,25 +372,35 @@ body[data-design=gilded] #pc summary{color:#0e3b2e}
 body[data-design=gilded] #pc .attached{width:80%;margin:12px auto 4px;transform:rotate(-1.4deg);filter:drop-shadow(0 1px 1px rgba(70,45,30,.25)) drop-shadow(0 4px 7px rgba(70,45,30,.28))}
 body[data-design=gilded] #player{background:#ece2cd}
 
-/* Occasions (Christmas / New Year) */
-.galleryHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 0 3px}
-.galleryHead #choices{margin:0}
-.occasions{display:inline-flex;flex:none;padding:2px;border-radius:999px;background:#e9e9ec}
-.occasions button{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 12px;border-radius:999px;font-size:.82rem;font-weight:550;letter-spacing:-.01em;color:#6e6e73;white-space:nowrap}
+/* Kinds & occasions (Apple-style two axes) */
+.galleryHead{display:flex;flex-direction:column;align-items:flex-start;margin:0 0 2px 3px}
+.galleryHead #choices{margin:0 0 4px;font-size:.72rem;font-weight:550;letter-spacing:.04em;color:#86868b}
+.kinds{display:flex;gap:0;margin:0 0 9px -10px}
+.kinds button{position:relative;height:32px;padding:0 10px;font-size:1rem;font-weight:560;letter-spacing:-.015em;color:#86868b;white-space:nowrap;border-radius:8px;transition:color .15s}
+.kinds button:hover{color:#3a3a3c}
+.kinds button[aria-selected=true]{color:#0e3b2e}
+.kinds button[aria-selected=true]::after{content:"";position:absolute;left:10px;right:10px;bottom:1px;height:2px;border-radius:2px;background:#0e3b2e}
+.kinds .dot,.occasions .dot{display:inline-block;width:5px;height:5px;margin-left:4px;border-radius:50%;background:#c9a24a;vertical-align:5px}
+.occasions{display:flex;max-width:100%;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;scroll-snap-type:x proximity;padding:2px;border-radius:999px;background:#e9e9ec;cursor:grab}
+.occasions::-webkit-scrollbar{display:none}
+.occasions:active{cursor:grabbing}
+.occasions.fadeR{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
+.occasions.fadeL{-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px);mask-image:linear-gradient(90deg,transparent,#000 24px)}
+.occasions.fadeL.fadeR{-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+.occasions button{flex:none;scroll-snap-align:center;display:inline-flex;align-items:center;height:26px;padding:0 12px;border-radius:999px;font-size:.8rem;font-weight:550;letter-spacing:-.01em;color:#6e6e73;white-space:nowrap}
 .occasions button[aria-selected=true]{background:#fff;color:#1d1d1f;box-shadow:0 1px 2px #0000000f,0 1px 3px -1px #0000001f}
-.occasions .soon{font-size:.64rem;font-weight:500;letter-spacing:0;color:#98989d}
-.occasions button[aria-selected=true] .soon{color:#86868b}
+.occasions .dot{background:#b6b6bb;vertical-align:0;margin:-8px 0 0 3px;width:4px;height:4px}
+.occasions button[aria-selected=true] .dot{background:#c9a24a}
+body:not([data-kind=greeting]) .occasions{display:none}
+body[data-kind=card] .stage{background:radial-gradient(ellipse at 50% 42%,#f9f9f8,#e9e9e7)}
 .stageEmpty{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:5px;text-align:center}
 .stageEmpty p{font-size:.95rem;font-weight:560;letter-spacing:-.012em;color:#3a3a3c}
 .stageEmpty small{font-size:.8rem;color:#86868b;letter-spacing:.01em}
-body:not([data-occasion=christmas]) .stage{background:radial-gradient(ellipse at 50% 42%,#fbf8f2,#ece4d6)}
-body:not([data-occasion=christmas]) .stage>:not(.stageEmpty){display:none}
-body:not([data-occasion=christmas]) .tools .pill{opacity:.42;pointer-events:none}
-body:not([data-occasion=christmas]) .editor{opacity:.42;pointer-events:none}
-@media(max-width:410px){
- .occasions button{padding:0 9px;font-size:.78rem;gap:4px}
- .occasions .soon{font-size:.6rem}
-}
+body.isSoon .stage{background:radial-gradient(ellipse at 50% 42%,#fbf8f2,#ece4d6)}
+body.isSoon[data-kind=card] .stage{background:radial-gradient(ellipse at 50% 42%,#f9f9f8,#e9e9e7)}
+body.isSoon .stage>:not(.stageEmpty){display:none}
+body.isSoon .tools .pill{opacity:.42;pointer-events:none}
+body.isSoon .editor{opacity:.42;pointer-events:none}
 .giftPanel{margin-top:15px;background:white;box-shadow:var(--shadow);border-radius:20px}
 .giftPanel .coupon{margin:0;box-shadow:none;background:none}
 #giftFields{margin:0 18px;padding:0;min-width:0;border:none;border-top:1px solid var(--line)}
@@ -424,7 +434,7 @@ body:not([data-occasion=christmas]) .editor{opacity:.42;pointer-events:none}
  #giftFields:not([hidden]),#giftPane:not([hidden]){animation:arrive .25s ease-out}
 }
 </style></head>
-<body data-design="alps" data-occasion="christmas">
+<body data-design="alps" data-kind="greeting" data-occasion="christmas">
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
 <symbol id="eye" viewBox="0 0 24 24"><path d="M1.8 12S5.6 4.9 12 4.9 22.2 12 22.2 12 18.4 19.1 12 19.1 1.8 12 1.8 12Z"/><circle cx="12" cy="12" r="3.1"/></symbol>
 <symbol id="chain" viewBox="0 0 24 24"><path d="m9.3 8.8 3.9-3.9a4.5 4.5 0 0 1 6.4 6.4l-3.9 3.9M14.7 15.2l-3.9 3.9a4.5 4.5 0 0 1-6.4-6.4l3.9-3.9M8.3 15.7l7.4-7.4"/></symbol>
@@ -452,10 +462,18 @@ body:not([data-occasion=christmas]) .editor{opacity:.42;pointer-events:none}
 <section class="templates" aria-labelledby="choices">
 <div class="galleryHead">
 <h2 id="choices">选择模板</h2>
-<div class="occasions" role="tablist" aria-label="卡片类型">
+<div class="kinds" role="tablist" aria-label="用途">
+<button type="button" role="tab" id="kindGreeting" data-kind="greeting" aria-selected="true" tabindex="0">贺卡</button>
+<button type="button" role="tab" id="kindCard" data-kind="card" aria-selected="false" tabindex="-1" aria-label="名片（即将上新）">名片<i class="dot" aria-hidden="true"></i></button>
+<button type="button" role="tab" id="kindInvite" data-kind="invite" aria-selected="false" tabindex="-1" aria-label="邀请函（即将上新）">邀请函<i class="dot" aria-hidden="true"></i></button>
+</div>
+<div class="occasions" id="occasions" role="tablist" aria-label="节日">
 <button type="button" role="tab" id="occChristmas" data-occasion="christmas" aria-selected="true" tabindex="0">圣诞</button>
-<button type="button" role="tab" id="occNewyear" data-occasion="newyear" aria-selected="false" tabindex="-1">新年<span class="soon">即将上新</span></button>
-<button type="button" role="tab" id="occCard" data-occasion="card" aria-selected="false" tabindex="-1">名片<span class="soon">即将上新</span></button>
+<button type="button" role="tab" id="occNewyear" data-occasion="newyear" data-date="01-01" aria-selected="false" tabindex="-1" aria-label="新年（即将上新）">新年<i class="dot" aria-hidden="true"></i></button>
+<button type="button" role="tab" id="occCny" data-occasion="cny" data-date="2027-02-06" aria-selected="false" tabindex="-1" aria-label="春节（即将上新）">春节<i class="dot" aria-hidden="true"></i></button>
+<button type="button" role="tab" id="occEaster" data-occasion="easter" data-date="2027-03-28" aria-selected="false" tabindex="-1" aria-label="复活节（即将上新）">复活节<i class="dot" aria-hidden="true"></i></button>
+<button type="button" role="tab" id="occThanks" data-occasion="thanks" data-date="11-26" aria-selected="false" tabindex="-1" aria-label="感恩节（即将上新）">感恩节<i class="dot" aria-hidden="true"></i></button>
+<button type="button" role="tab" id="occGeneral" data-occasion="general" data-pinned="1" aria-selected="false" tabindex="-1" aria-label="通用（即将上新）">通用<i class="dot" aria-hidden="true"></i></button>
 </div>
 </div>
 <div class="products" role="group" aria-labelledby="choices">
@@ -1394,22 +1412,56 @@ function setupAlbum(){
 }
 setupAlbum();
 function setupOccasions(){
- const tabs=Array.from(document.querySelectorAll('.occasions [role=tab]')),deck=document.querySelector('.products'),stageEmpty=$('stageEmpty'),current=document.querySelector('.current-design');
- function choose(tab){
-   if(tab.getAttribute('aria-selected')==='true')return;
-   for(const t of tabs){t.setAttribute('aria-selected',String(t===tab));t.tabIndex=t===tab?0:-1}
-   const occ=tab.dataset.occasion,has=occ==='christmas';
-   document.body.dataset.occasion=occ;
+ const kinds=Array.from(document.querySelectorAll('.kinds [role=tab]')),tabs=Array.from(document.querySelectorAll('.occasions [role=tab]')),deck=document.querySelector('.products'),stageEmpty=$('stageEmpty'),current=document.querySelector('.current-design'),strip=$('occasions');
+ const titles={card:'个人名片即将上线',invite:'邀请函即将上线'};
+ // sort festivals: pinned first (通用), then by next upcoming date
+ const now=new Date();now.setHours(0,0,0,0);
+ const nextOf=tab=>{
+   const d=tab.dataset.date;if(!d)return 1e15;
+   const [y,m,day]=d.split('-').map(Number);
+   let t=y>99?new Date(y,m-1,day):new Date(now.getFullYear(),m-1,day);
+   if(t<now){t=new Date(t.getFullYear()+1,m-1,day)}
+   return t-now;
+ };
+ tabs.sort((a,b)=>(a.dataset.pinned?0:1)-(b.dataset.pinned?0:1)||nextOf(a)-nextOf(b));
+ for(const t of tabs)strip.appendChild(t);
+ const edges=()=>{
+   const more=strip.scrollWidth>strip.clientWidth+1;
+   strip.classList.toggle('fadeL',more&&strip.scrollLeft>4);
+   strip.classList.toggle('fadeR',more&&strip.scrollLeft<strip.scrollWidth-strip.clientWidth-4);
+ };
+ function sync(){
+   const kind=document.body.dataset.kind,occ=document.body.dataset.occasion,has=kind==='greeting'&&occ==='christmas';
    deck.hidden=current.hidden=!has;stageEmpty.hidden=has;
-   $('stageEmptyTitle').textContent=occ==='card'?'个人名片即将上线':'新年模板即将上线';
+   document.body.classList.toggle('isSoon',!has);
+   const active=tabs.find(t=>t.getAttribute('aria-selected')==='true');
+   $('stageEmptyTitle').textContent=kind==='greeting'?((active?active.textContent.trim():'')+'模板即将上线'):titles[kind];
+   edges();
  }
- tabs.forEach((tab,i)=>{
-   tab.onclick=()=>choose(tab);
-   tab.onkeydown=e=>{
-     if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
-     e.preventDefault();const next=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];next.focus();choose(next)
+ function wire(list,attr){
+   const choose=tab=>{
+     if(tab.getAttribute('aria-selected')==='true')return;
+     for(const t of list){t.setAttribute('aria-selected',String(t===tab));t.tabIndex=t===tab?0:-1}
+     document.body.dataset[attr]=tab.dataset[attr];sync();
+     if(attr==='occasion')tab.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
    };
- });
+   list.forEach((tab,i)=>{
+     tab.onclick=()=>choose(tab);
+     tab.onkeydown=e=>{
+       if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+       e.preventDefault();const next=list[(i+(e.key==='ArrowRight'?1:list.length-1))%list.length];next.focus();choose(next);
+     };
+   });
+ }
+ wire(kinds,'kind');wire(tabs,'occasion');
+ strip.addEventListener('scroll',edges,{passive:true});
+ window.addEventListener('resize',edges);
+ // drag-scroll for mouse
+ let down=false,sx=0,sl=0;
+ strip.addEventListener('mousedown',e=>{down=true;sx=e.pageX;sl=strip.scrollLeft});
+ window.addEventListener('mouseup',()=>down=false);
+ strip.addEventListener('mousemove',e=>{if(!down)return;e.preventDefault();strip.scrollLeft=sl-(e.pageX-sx)});
+ requestAnimationFrame(edges);
 }
 setupOccasions();
 function preview(){
